@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Home from './pages/Home.jsx';
 import RoomForm from './pages/RoomForm.jsx';
 import Room from './pages/Room.jsx';
@@ -10,8 +10,9 @@ export default function App() {
   const [create, setCreate] = useState(false);
   const [room, setRoom] = useState({ mode: '1v1', timer: 30 });
   const [joined, setJoined] = useState('');
-  const go = (p) => { history.pushState({}, '', p); setPath(p); setJoined(''); };
-  useEffect(() => { const pop = () => { setPath(location.pathname); setJoined(''); }; addEventListener('popstate', pop); return () => removeEventListener('popstate', pop); }, []);
+  const current = useRef(path);
+  const go = (p) => { history.pushState({}, '', p); current.current = p; setPath(p); setJoined(''); };
+  useEffect(() => { const pop = () => { if (location.pathname === current.current) return; current.current = location.pathname; setPath(location.pathname); setJoined(''); }; addEventListener('popstate', pop); return () => removeEventListener('popstate', pop); }, []);
   const enter = (t, isNew) => { go(`/room/${t}`); setJoined(t); setCreate(isNew); };
   const props = { go, me, setMe, room, setRoom, enter };
   const token = path.startsWith('/room/') ? path.split('/')[2] : '';

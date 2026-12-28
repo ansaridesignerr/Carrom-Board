@@ -112,6 +112,14 @@ export default function Room({ go, me, room, token, create }) {
     if (!e) { await load(); send('changed', {}); }
   };
   useEffect(() => { if (local) start(); }, []);
+  // Android back button: ask before leaving the room.
+  const leaveRef = useRef(null);
+  useEffect(() => {
+    if (!history.state?.guard) history.pushState({ guard: true }, '', location.href);
+    const back = () => { history.pushState({ guard: true }, '', location.href); leaveRef.current?.(); };
+    addEventListener('popstate', back);
+    return () => removeEventListener('popstate', back);
+  }, []);
   useEffect(() => {
     if (!s || busy || s.winner !== null) return;
     const end = Date.now() + match.timer * 1000;
@@ -221,6 +229,7 @@ export default function Room({ go, me, room, token, create }) {
     await load(); send('changed', {});
   };
   const leave = async () => { if (!confirm('Leave this room?')) return; if (!local && roomId.current) { await supabase.rpc('leave_room', { p_room: roomId.current }); send('changed', {}); } go('/'); };
+  leaveRef.current = leave;
 
   if (!local && !supabase) return <main className="page"><h2>Online play is not set up</h2><p>Add the two Supabase keys in Vercel, then redeploy. Steps are in the README.</p><button onClick={() => go('/')}>Back</button></main>;
   if (error) return <main className="page"><h2>{error}</h2><button onClick={() => go('/')}>Back</button></main>;

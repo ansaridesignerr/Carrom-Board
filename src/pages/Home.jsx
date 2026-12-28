@@ -1,5 +1,6 @@
 import Board from '../components/Board.jsx';
 import { Menu } from '../components/Extras.jsx';
+import { InstallButton } from '../components/Pwa.jsx';
 import { BRAND } from '../config/brand.js';
 export default function Home({ go }) {
   return (
@@ -9,6 +10,7 @@ export default function Home({ go }) {
       <button className="big" onClick={() => go('/create')}>Create room</button>
       <button className="big green" onClick={() => go('/join')}>Join room</button>
       <button onClick={() => go('/practice')}>Practice on this device</button>
+      <InstallButton />
       <Menu />
       <small>Friends only. No account needed.</small>
     </main>
