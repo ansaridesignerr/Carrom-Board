@@ -102,18 +102,20 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
         {picker(avatar, setAvatar)}
         <button disabled={!name.trim()} onClick={() => { setMe({ name: name.trim(), avatar }); setNew(false); }}>Let’s play</button>
       </div></div>}
-      {open && <div className="modal" onClick={(e) => e.target === e.currentTarget && setOpen(false)}><div className="panel">
+      {open && tab === 'Me' && <div className="modal" onClick={(e) => e.target === e.currentTarget && setOpen(false)}><div className="panel">
+        <h2>My profile</h2>
+        <Avatar id={me.avatar} size={80} />
+        <input aria-label="Display name" maxLength={14} defaultValue={me.name} onBlur={(e) => e.target.value.trim() && setMe({ ...me, name: e.target.value.trim() })} />
+        {picker(me.avatar, (i) => setMe({ ...me, avatar: i }))}
+        {data && <button onClick={() => navigator.clipboard.writeText(data.me.code).then(() => say('Code copied.'))}>Friend code: {data.me.code} (copy)</button>}
+        <button className="green" onClick={() => setOpen(false)}>Done</button>
+      </div></div>}
+      {open && tab !== 'Me' && <div className="modal" onClick={(e) => e.target === e.currentTarget && setOpen(false)}><div className="panel">
         <button onClick={() => setOpen(false)}>✕ Close</button>
-        <div className="row">{['Friends', 'Requests', 'Recent', 'Me'].map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}</div>
-        {!data ? <p>{problem || 'Connecting… check your internet if this stays.'}</p> : tab === 'Me' ? <>
-          <p>{data.me.name}, {data.me.matches} matches started. Friend code: <b>{data.me.code}</b></p>
-          <button onClick={() => navigator.clipboard.writeText(data.me.code).then(() => say('Code copied.'))}>Copy friend code</button>
-          <input aria-label="Display name" maxLength={14} defaultValue={me.name} onBlur={(e) => e.target.value.trim() && setMe({ ...me, name: e.target.value.trim() })} />
-          {picker(me.avatar, (i) => setMe({ ...me, avatar: i }))}
-          {data.blocked.map((p) => <button key={p.id} onClick={() => act('unblock', p)}>Unblock {p.name}</button>)}
-        </> : <>
-          {tab === 'Friends' && <div className="row"><input placeholder="Friend code" aria-label="Friend code" value={code} onChange={(e) => setCode(e.target.value)} /><button disabled={!code.trim()} onClick={() => { act('request', null, { p_code: code }); setCode(''); }}>Add</button></div>}
+        <div className="row">{['Friends', 'Requests', 'Recent'].map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}</div>
+        {!data ? <p>{problem || 'Connecting… check your internet if this stays.'}</p> : <>          {tab === 'Friends' && <div className="row"><input placeholder="Friend code" aria-label="Friend code" value={code} onChange={(e) => setCode(e.target.value)} /><button disabled={!code.trim()} onClick={() => { act('request', null, { p_code: code }); setCode(''); }}>Add</button></div>}
           {tab === 'Friends' && <small>{data.friends.length} friends</small>}
+          {tab === 'Friends' && data.blocked.map((p) => <button key={p.id} onClick={() => act('unblock', p)}>Unblock {p.name}</button>)}
           {lists[tab].length ? lists[tab] : <p>{{ Friends: 'No friends yet. Add someone you have played with.', Requests: 'No pending requests.', Recent: 'Play a match and your partners appear here.' }[tab]}</p>}
         </>}
       </div></div>}

@@ -18,3 +18,6 @@ input{background:#fff;border:3px solid #22b6e8;color:#123;font-family:Fredoka,sa
 .play header span,.hint{background:#06395acc;border-radius:12px;padding:4px 8px}
 .play header span.mine{background:#ffd02e;color:#5a2a00;text-shadow:none}
 .toast,.offline{color:#123}
+.panel{align-items:stretch}.panel>svg{align-self:center}.panel .row>button{min-width:0;padding:6px 4px}.panel .row>input{width:0}
+.pcard{gap:4px}.pcard span{min-width:64px}.pcard button{min-width:34px;padding:4px 6px;font-size:1rem}
+.avatars button{padding:3px}.avatars svg{width:100%;height:auto;max-width:68px;display:block;margin:auto}
