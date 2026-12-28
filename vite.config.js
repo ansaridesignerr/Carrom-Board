@@ -19,7 +19,7 @@ export default defineConfig({
     },
     workbox: {
       // Only built files and fonts are cached. Supabase requests are never matched.
-      globPatterns: ['**/*.{js,css,html,png}'],
+      globPatterns: ['**/*.{js,css,html,png,webp}'],
       navigateFallback: '/index.html',
       cleanupOutdatedCaches: true,
       runtimeCaching: [{ urlPattern: /^https:\/\/fonts\.(googleapis|gstatic)\.com\//, handler: 'StaleWhileRevalidate', options: { cacheName: 'fonts' } }],

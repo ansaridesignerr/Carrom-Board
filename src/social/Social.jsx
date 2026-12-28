@@ -92,7 +92,7 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
   const inv = data?.invites.find((i) => new Date(i.expires) > Date.now());
 
   return (
-    <Ctx.Provider value={{ show: () => { setOpen(true); if (supabase) load(); }, lobby,
+    <Ctx.Provider value={{ show: (t) => { setTab(typeof t === 'string' ? t : 'Friends'); setOpen(true); if (supabase) load(); }, lobby,
       add: async (id) => { await act('request', { id }); say('Friend request sent.'); },
       canAdd: (id) => !!data && !['friends', 'outgoing'].some((l) => is(l, { id })), badge: data?.incoming.length || 0 }}>
       {children}

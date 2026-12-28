@@ -11,10 +11,10 @@ const useEvents = (names, read) => {
   return value;
 };
 
-export function InstallButton() {
+export function InstallButton({ className, children = '⬇ Install app' }) {
   const ready = useEvents(['installchange'], () => !!installPrompt);
   if (!ready || matchMedia('(display-mode: standalone)').matches) return null;
-  return <button onClick={install}>⬇ Install app</button>;
+  return <button className={className} onClick={install}>{children}</button>;
 }
 
 export function OfflineNotice() {
