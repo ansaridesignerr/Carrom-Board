@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { prefs, savePref, fanfare } from '../sound.js';
 
-const HELP = ['Create a room and send the invite link to friends.', 'Pick a seat, press Ready, and the host starts.', 'On your turn, drag near your baseline to place the striker.', 'Drag on the board to aim, set the power, then press Shoot.', 'Pocket your colour to shoot again. Team A is white, Team B is black.', 'After the red queen, pocket your own coin in the same or next shot to cover it.', 'Pocketing the striker is a foul and returns one of your coins.'];
+const HELP = ['Create a room and send the invite link to friends.', 'Pick a seat, press Ready, and the host starts.', 'On your turn, slide the striker sideways along your baseline.', 'Pull the striker back and let go to shoot. A longer pull hits harder.', 'Pocket your colour to shoot again. Team A is white, Team B is black.', 'After the red queen, pocket your own coin in the same or next shot to cover it.', 'Pocketing the striker is a foul and returns one of your coins.'];
 
-export function Menu() {
+export function Menu({ label = '⚙ Help and settings' }) {
   const [open, setOpen] = useState(false);
   const [, redraw] = useState(0);
   return <>
-    <button onClick={() => setOpen(true)}>⚙ Help and settings</button>
+    <button aria-label="Help and settings" onClick={() => setOpen(true)}>{label}</button>
     {open && <div className="modal"><div>
       <h2>How to play</h2><ol>{HELP.map((h) => <li key={h}>{h}</li>)}</ol>
       {[['sound', 'Sound'], ['guide', 'Aim guide'], ['calm', 'Reduce animations']].map(([k, label]) => <label key={k}><input type="checkbox" checked={prefs[k]} onChange={(e) => { savePref(k, e.target.checked); redraw((n) => n + 1); }} /> {label}</label>)}

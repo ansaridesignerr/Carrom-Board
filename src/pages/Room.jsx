@@ -21,7 +21,7 @@ export default function Room({ go, me, room, token, create }) {
   const [people, setPeople] = useState(local ? [{ id: 'p1', ...me }, { id: 'p2', name: 'Player 2', avatar: 5 }] : []);
   const [match, setMatch] = useState(null);
   const [log, setLog] = useState([]);
-  const [power, setPower] = useState(55);
+  const drag = useRef(null);
   const [left, setLeft] = useState(room.timer);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState(local ? 'SUBSCRIBED' : 'CONNECTING');
@@ -161,31 +161,55 @@ export default function Room({ go, me, room, token, create }) {
         if (st.winner !== null) return;
         const p = strikerPos(sideOf(st.turn, g.seats.length), aim.current.u);
         disc(p.x, p.y, PHYS.sr, '#FFF0CC', blocked(st, p) ? '#d00' : '#236547');
-        if (aim.current.a !== null && prefs.guide) { c.setLineDash([12, 12]); c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + 220 * Math.cos(aim.current.a), p.y + 220 * Math.sin(aim.current.a)); c.stroke(); c.setLineDash([]); }
+        if (aim.current.a !== null && prefs.guide) { c.setLineDash([12, 12]); c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + (80 + aim.current.p * 3.2) * Math.cos(aim.current.a), p.y + (80 + aim.current.p * 3.2) * Math.sin(aim.current.a)); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(p.x, p.y, PHYS.sr + 8 + aim.current.p / 2, 0, 7); c.strokeStyle = `hsl(${120 - aim.current.p * 1.2} 90% 45%)`; c.lineWidth = 7; c.stroke(); }
       }
     };
     frame = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(frame);
   }, [view, seats.length]);
 
-  const point = (e) => {
-    if (!myTurn || !e.buttons) return;
-    const r = canvas.current.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width * 1000 - 500, y = (e.clientY - r.top) / r.height * 1000 - 500;
-    const side = sideOf(s.turn, seats.length), rot = -(local ? side : view) * Math.PI / 2;
-    const wx = x * Math.cos(rot) - y * Math.sin(rot), wy = x * Math.sin(rot) + y * Math.cos(rot);
-    if (e.type === 'pointerdown') e.currentTarget.dataset.move = y > 270 ? '1' : '';
-    if (e.currentTarget.dataset.move) aim.current = { u: Math.max(-250, Math.min(250, x)), a: aim.current.a };
-    else { const p = strikerPos(side, aim.current.u); aim.current = { u: aim.current.u, a: Math.atan2(500 + wy - p.y, 500 + wx - p.x) }; }
-    if (Date.now() - sent.current > 100) { sent.current = Date.now(); send('aim', aim.current); }
+  // Screen frame: the active player's striker is always at (u, 325) from the board centre.
+  const spot = (e) => { const r = canvas.current.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 1000 - 500, y: (e.clientY - r.top) / r.height * 1000 - 500 }; };
+  const clamp = (x) => Math.max(-250, Math.min(250, x));
+  const share = (force) => { if (force || Date.now() - sent.current > 80) { sent.current = Date.now(); send('aim', aim.current); } };
+  const down = (e) => {
+    if (!myTurn || sim.current) return;
+    const p = spot(e);
+    const onStriker = Math.hypot(p.x - aim.current.u, p.y - 325) < 90;
+    if (!onStriker && Math.abs(p.y - 325) > 60) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    if (!onStriker) aim.current = { u: clamp(p.x), a: null };
+    drag.current = { from: p, mode: onStriker ? null : 'move', turn: s.v };
+    share(true);
   };
-  const shoot = () => {
-    if (!myTurn || sim.current || aim.current.a === null) return;
-    const from = strikerPos(sideOf(s.turn, seats.length), aim.current.u);
-    if (blocked(s, from)) return;
-    const shot = { from, angle: aim.current.a, power };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d || d.turn !== s.v) return;
+    const p = spot(e), dx = p.x - d.from.x, dy = p.y - d.from.y;
+    if (!d.mode) {
+      if (Math.hypot(dx, dy) < 25) return;
+      d.mode = Math.abs(dx) > Math.abs(dy) * 1.4 ? 'move' : 'aim';
+    }
+    if (d.mode === 'move') aim.current = { u: clamp(p.x), a: null };
+    else {
+      const px = p.x - aim.current.u, py = p.y - 325, pull = Math.hypot(px, py);
+      const side = sideOf(s.turn, seats.length);
+      aim.current = { u: aim.current.u, a: pull < 45 ? null : Math.atan2(-py, -px) - side * Math.PI / 2, p: Math.max(8, Math.min(100, (pull - 45) / 2.2)) };
+    }
+    share();
+  };
+  const up = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || d.turn !== s.v || !myTurn || sim.current) return;
+    const { a, p, u } = aim.current;
+    if (e.type === 'pointercancel' || d.mode !== 'aim' || a === null) { aim.current = { u, a: null }; return share(true); }
+    const from = strikerPos(sideOf(s.turn, seats.length), u);
+    if (blocked(s, from)) { aim.current = { u, a: null }; return share(true); }
+    const shot = { from, angle: a, power: p };
     send('shot', shot); run({ ...shot, mine: true });
   };
+
   const say = async (text) => {
     if (EMOJIS.includes(text)) {
       if (Date.now() - cooled.current < 1000) return;
@@ -200,6 +224,26 @@ export default function Room({ go, me, room, token, create }) {
 
   if (!local && !supabase) return <main className="page"><h2>Online play is not set up</h2><p>Add the two Supabase keys in Vercel, then redeploy. Steps are in the README.</p><button onClick={() => go('/')}>Back</button></main>;
   if (error) return <main className="page"><h2>{error}</h2><button onClick={() => go('/')}>Back</button></main>;
+  if (match) return (
+    <main className="play">
+      <header><button onClick={leave} aria-label="Leave room">‹</button><span role="status">{s.winner !== null ? 'Match over' : status !== 'SUBSCRIBED' ? 'Connecting…' : `${seats[s.turn].name}’s turn, ${left}s${s.pending ? '. Cover the queen' : ''}`}</span><Menu label="⚙" /></header>
+      <div className="players">{seats.map((p, i) => (
+        <div key={i} className={`chip ${i % 2 ? 'green' : ''} ${s.turn === i ? 'turn' : ''}`}>
+          <Avatar id={p.avatar} size={30} />
+          <span>{p.name}<small>{!local && !online.includes(p.id) ? 'Disconnected' : i % 2 ? 'Black' : 'White'}</small></span>
+          <b className="score">{s.score[i % 2]}</b>
+        </div>))}</div>
+      <div className="stage"><canvas ref={canvas} className="board" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} /></div>
+      <p className="hint">{myTurn ? 'Slide the striker sideways to move. Pull it back and let go to shoot.' : 'Wait for your turn.'}</p>
+      {s.winner !== null && <div className="modal"><div>
+        <Winner team={s.winner} names={seats.filter((_, i) => i % 2 === s.winner).map((p) => p.name).join(' and ')} score={s.score} />
+        {local || host?.id === id ? <button onClick={start}>Play again</button> : <p>The host can start a rematch.</p>}
+        <button onClick={leave}>Leave</button>
+      </div></div>}
+      {floats.map((f) => <div key={f.k} className="float" style={{ left: `${f.x}%` }}>{f.e}<small>{f.name}</small></div>)}
+      {!local && <ChatDock log={log} onSend={say} />}
+    </main>
+  );
   return (
     <main className="page">
       <div className="row"><button onClick={leave}>‹ Leave</button><Menu /></div>
@@ -214,19 +258,10 @@ export default function Room({ go, me, room, token, create }) {
             : !local && !match ? <button onClick={() => act('pick_seat', { p_seat: i })}>Sit here</button> : <span>Empty</span>}
           {s && i < 2 && <b className="score">{s.score[i]}</b>}
         </div>); })}</div>
-      {!match ? <>
+      <>
         <p>{Math.min(people.length, size)} of {size} joined</p>
         {host?.id === id ? <button className="big" disabled={!info || people.length !== size || people.some((p) => p.id !== id && !p.ready)} onClick={start}>Start game</button> : <button className="big green" onClick={() => act('set_ready', { p_ready: !people.find((p) => p.id === id)?.ready })}>{people.find((p) => p.id === id)?.ready ? 'Not ready' : 'I am ready'}</button>}
-      </> : <>
-        <p role="status">{s.winner !== null ? `Team ${s.winner ? 'B' : 'A'} wins!` : `${seats[s.turn].name}’s turn, ${left}s${s.pending ? '. Cover the queen!' : ''}`}</p>
-        {s.winner !== null && <Winner team={s.winner} names={seats.filter((_, i) => i % 2 === s.winner).map((p) => p.name).join(' and ')} score={s.score} />}
-        <canvas ref={canvas} className="board" onPointerDown={point} onPointerMove={point} />
-        {s.winner === null ? <>
-          <small>Drag near your baseline to move. Drag on the board to aim.</small>
-          <label className="power">Power {power}%<input type="range" min="10" max="100" value={power} onChange={(e) => setPower(+e.target.value)} /></label>
-          <button className="big" disabled={!myTurn} onClick={shoot}>Shoot</button>
-        </> : (local || host?.id === id) ? <button className="big" onClick={start}>Play again</button> : <p>The host can start a rematch.</p>}
-      </>}
+      </>
       {floats.map((f) => <div key={f.k} className="float" style={{ left: `${f.x}%` }}>{f.e}<small>{f.name}</small></div>)}
       {!local && <ChatDock log={log} onSend={say} />}
     </main>
