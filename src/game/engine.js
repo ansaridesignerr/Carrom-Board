@@ -9,7 +9,7 @@ export const blocked = (s, p) => s.coins.some((c) => c.on && Math.hypot(c.x - p.
 export function newState() {
   const coins = [{ c: 'q', x: 500, y: 500 }];
   [[6, 52], [12, 102]].forEach(([n, d]) => { for (let i = 0; i < n; i++) { const a = i * 2 * Math.PI / n; coins.push({ c: i % 2 ? 'b' : 'w', x: 500 + d * Math.cos(a), y: 500 + d * Math.sin(a) }); } });
-  return { v: 0, turn: 0, queen: null, pending: false, winner: null, score: [0, 0], coins: coins.map((c, id) => ({ ...c, id, on: true })) };
+  return { v: 0, turn: 0, queen: null, pending: false, winner: null, score: [0, 0], by: {}, coins: coins.map((c, id) => ({ ...c, id, on: true })) };
 }
 
 export function startShot(state, from, angle, power) {
@@ -35,7 +35,7 @@ export function step(sim) {
   });
   sim.bodies = sim.bodies.filter((b) => {
     if (!POCKETS.some(([x, y]) => Math.hypot(b.position.x - x, b.position.y - y) < PHYS.pocket)) return true;
-    sim.fallen.push(b.coin); Composite.remove(sim.engine.world, b); return false;
+    sim.fallen.push(b.coin); (sim.at ||= {})[b.coin] = POCKETS.findIndex(([x, y]) => Math.hypot(b.position.x - x, b.position.y - y) < PHYS.pocket); Composite.remove(sim.engine.world, b); return false;
   });
   return sim.steps > 2880 || (sim.steps > 10 && sim.bodies.every((b) => b.speed < 0.12));
 }
@@ -56,6 +56,9 @@ export function resolve(state, sim, players) {
   const own = sim.fallen.filter((id) => s.coins[id]?.c === color);
   const foul = sim.fallen.includes('S'), queenNow = sim.fallen.includes(0);
   let again = own.length > 0 && !foul;
+  // Display only: who pocketed each coin ([seat, pocket]). An opponent's coin goes to that team's first seat.
+  s.by = { ...s.by };
+  sim.fallen.forEach((id) => { if (id !== 'S') s.by[id] = [id === 0 || s.coins[id].c === color ? s.turn : team ? 0 : 1, sim.at?.[id] ?? null]; });
   if (foul) {
     own.forEach((id) => putBack(s, s.coins[id]));
     putBack(s, s.coins.find((c) => !c.on && c.c === color));

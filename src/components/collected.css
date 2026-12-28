@@ -1,0 +1,18 @@
+body main.play.play{background:var(--arena) center/cover no-repeat #241a6e}
+.play .chip{gap:4px;padding-left:5px;padding-right:6px}
+.play .chip span.got{flex:none;display:flex;align-items:center;gap:3px;overflow:visible}
+.play .chip span.one{flex:none;position:relative;display:block;overflow:visible;margin-right:4px}
+.one .disc{width:24px;height:24px;border-width:5px}
+.one b{position:absolute;top:-6px;right:-7px;min-width:15px;height:15px;border-radius:8px;background:linear-gradient(#ffe87a,#ffb800);border:1px solid #fff;color:#4a2400;font:900 11px/15px Nunito,sans-serif;text-align:center;text-shadow:none;animation:pop .35s}
+.got .disc.q{width:17px;height:17px}
+.disc{display:inline-grid;place-items:center;flex:none;width:14px;height:14px;box-sizing:border-box;border-radius:50%;border:3px double;font:normal 10px/1 serif;box-shadow:1px 2px 2px #0007,inset 0 1px 1px #fff8}
+.disc.w{background:#FFF9E8;border-color:#b9ac95}.disc.b{background:#3b2a29;border-color:#806a66}.disc.q{background:#F0102F;border:1px solid #FFE066;color:#FFD21F;text-shadow:0 0 1px #000}
+.disc.pending{outline:2px dashed #fff;animation:pend .8s infinite alternate}
+.disc.secured{box-shadow:0 0 5px #ffe45c}
+.disc.pop{animation:pop .4s}.disc.gold{animation:gold .9s}
+.flight{position:fixed;left:0;top:0;z-index:50;pointer-events:none}
+@keyframes pend{to{outline-color:#ffe45c;transform:scale(1.15)}}
+@keyframes pop{50%{transform:scale(1.7)}}
+@keyframes gold{40%{transform:scale(1.9);box-shadow:0 0 14px 6px #ffd02e}}
+@media(prefers-reduced-motion:reduce){.disc{animation:none!important}}
+.play .chip small{overflow:hidden;text-overflow:ellipsis}

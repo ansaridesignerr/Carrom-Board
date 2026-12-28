@@ -7,6 +7,7 @@ import { supabase, ensureSession } from '../net.js';
 import { prefs, beep } from '../sound.js';
 import { Menu, Invite, Winner } from '../components/Extras.jsx';
 import { EMOJIS } from '../config/brand.js';
+import { CoinCount, useFlights, arenaStyle } from '../components/Collected.jsx';
 import { PHYS, newState, startShot, step, resolve, finish, sideOf, strikerPos, blocked } from '../game/engine.js';
 
 const ERRORS = { room_not_found: 'This invite link is invalid or has expired.', room_full: 'This room is full.', removed: 'The host removed you from this room.', match_started: 'This match has already started.' };
@@ -104,6 +105,7 @@ export default function Room({ go, me, room, token, create }) {
   const mySeat = local ? s?.turn ?? 0 : seats.findIndex((p) => p.id === id);
   const view = local || mySeat < 0 ? 0 : sideOf(mySeat, seats.length);
   const myTurn = s && s.winner === null && !busy && mySeat === s.turn;
+  useFlights(s, canvas, s && local ? sideOf(s.turn, 2) : view);
   const start = async () => {
     if (local) { const m = { seats: people, timer: room.timer, state: newState() }; m.state.v = (game.current?.state.v || 0) + 1; return begin(m); }
     const { error: e } = await supabase.rpc('start_match', { p_room: roomId.current, p_state: newState() });
@@ -251,12 +253,13 @@ export default function Room({ go, me, room, token, create }) {
   if (!local && !supabase) return <main className="page"><h2>Online play is not set up</h2><p>Add the two Supabase keys in Vercel, then redeploy. Steps are in the README.</p><button onClick={() => go('/')}>Back</button></main>;
   if (error) return <main className="page"><h2>{error}</h2><button onClick={() => go('/')}>Back</button></main>;
   if (match) return (
-    <main className="play">
+    <main className="play" style={arenaStyle}>
       <header><button onClick={leave} aria-label="Leave room">‹</button><span role="status" className={myTurn ? 'mine' : ''}>{s.winner !== null ? 'Match over' : status !== 'SUBSCRIBED' ? 'Connecting…' : `${myTurn && !local ? 'Your turn!' : `${seats[s.turn].name}’s turn`} ${left}s${s.pending ? '. Cover the queen' : ''}`}</span><Menu label="⚙" /></header>
       <div className="players">{seats.map((p, i) => (
         <div key={i} className={`chip ${i % 2 ? 'green' : ''} ${s.turn === i ? 'turn' : ''}`}>
           <Avatar id={p.avatar} size={30} />
           <span>{p.name}<small><i className={`dot ${i % 2 ? 'b' : 'w'}`} />{!local && !online.includes(p.id) ? 'Disconnected' : i % 2 ? 'Black' : 'White'}{s.turn === i ? ' • Playing' : ''}</small></span>
+          <CoinCount state={s} seat={i} />
           <b className="score">{s.score[i % 2]}</b>
         </div>))}</div>
       <div className="stage"><canvas ref={canvas} className="board" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} /></div>
