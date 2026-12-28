@@ -1,0 +1,41 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(circle at 50% 35%,#8d2f42,#4B1528 75%);color:#FFF0CC;font:500 16px Nunito,sans-serif;text-align:center}
+h1,h2,button,.score{font-family:'Baloo 2',cursive}
+h1{font-size:2.8rem;margin:0;color:#FFC45C;text-shadow:0 4px #42271F}
+main{max-width:480px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.center{min-height:100dvh;justify-content:center;align-items:center}
+button,input{font-size:1rem;border-radius:14px;min-height:44px;padding:8px 14px}
+button{border:2px solid #FFC45C;background:#681F32;color:#FFF0CC;box-shadow:0 4px #42271F;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px #42271F}
+button[aria-pressed=true]{background:#E8873C;color:#42271F}
+:focus-visible{outline:3px solid #fff}
+input{border:2px solid #9D4B2C;background:#FFF0CC;color:#42271F;min-width:0}
+.big{font-size:1.35rem;background:#A73B43}.green{background:#236547}
+.back{align-self:flex-start}
+.row{display:flex;gap:8px;justify-content:center}.row>*{flex:1}
+.hero{width:75%;margin:auto}
+.board{width:100%;aspect-ratio:1;display:block;filter:drop-shadow(0 10px 8px #0007)}
+.avatars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seats,.teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.team{background:#A73B43;border:3px solid #FFC45C;border-radius:24px 24px 14px 14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.team.green{background:#328B5B}.turn{box-shadow:0 0 18px #FFC45C}
+.tag{display:block;overflow-wrap:anywhere}.score{color:#FFC45C}
+.puck{width:48px;height:48px;border-radius:50%;border:6px double #236547;background:#FFF0CC}
+.spin{animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+header{display:flex;justify-content:space-between;align-items:center}
+.power input{width:100%;accent-color:#FFC45C}
+.dock{position:relative}
+.sheet{position:absolute;bottom:56px;left:0;right:0;max-height:45dvh;overflow:auto;background:#42271Ff2;padding:10px;border-radius:18px;display:flex;flex-wrap:wrap;gap:8px;z-index:2}
+.log{width:100%;max-height:150px;overflow:auto;text-align:left}.sheet input{flex:1}
+.bubble{position:absolute;bottom:58px;left:0;background:#42271Fdd;padding:8px 16px;border-radius:18px;animation:in .3s;z-index:3}
+@keyframes in{from{transform:translateY(12px) scale(.7);opacity:0}}
+@media(min-width:900px){.game{max-width:1200px;display:grid;grid-template-columns:260px minmax(0,calc(100dvh - 150px)) 300px;justify-content:center;align-items:center}.game header{grid-column:1/-1}.game .teams{grid-template-columns:1fr;grid-area:2/1}.game .board{grid-area:2/2}.game .dock{grid-area:2/3}.game .power{grid-area:3/2}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.board{touch-action:none}button:disabled{opacity:.5}
+.float{position:fixed;bottom:30%;font-size:3rem;pointer-events:none;z-index:9;display:flex;flex-direction:column;align-items:center;animation:up 2.5s forwards}.float small{font-size:.8rem}@keyframes up{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.2);opacity:1}100%{transform:translateY(-180px);opacity:0}}
+.modal{position:fixed;inset:0;background:#000a;z-index:20;display:grid;place-items:center;padding:16px}.modal>div{background:#681F32;border:3px solid #FFC45C;border-radius:20px;padding:16px;max-width:420px;max-height:90dvh;overflow:auto;text-align:left;display:flex;flex-direction:column;gap:10px}
+.wrap{flex-wrap:wrap}.wrap img{flex:none;width:180px;margin:auto}
+.winner{background:#42271F;border:3px solid #FFC45C;border-radius:24px;padding:12px}.winner h1{font-size:2rem}
+.winner i{position:fixed;top:-12px;width:9px;height:14px;animation:fall 3s ease-in forwards;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+.team{background:linear-gradient(#c04a52,#8d2f36);box-shadow:inset 0 2px #fff5,0 5px #42271F}.team.green{background:linear-gradient(#3fa06d,#236547)}.team.turn{box-shadow:0 0 0 3px #fff,0 0 22px #FFC45C}
+.calm *{animation:none!important}.calm .winner i,.calm .float{display:none}
