@@ -260,9 +260,10 @@ export default function Room({ go, me, room, token, create }) {
           <b className="score">{s.score[i % 2]}</b>
         </div>))}</div>
       <div className="stage"><canvas ref={canvas} className="board" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} /></div>
-      <p className="hint">{myTurn ? 'Slide the striker sideways to move. Pull it back and let go to shoot.' : 'Wait for your turn.'}</p>
+      <p className="hint">{myTurn ? 'Slide the striker to move. Pull back and release to shoot.' : 'Wait for your turn.'}</p>
       {s.winner !== null && <div className="modal"><div>
         <Winner team={s.winner} names={seats.filter((_, i) => i % 2 === s.winner).map((p) => p.name).join(' and ')} score={s.score} />
+        {!local && seats.filter((p) => p.id !== id && social.canAdd(p.id)).map((p) => <button key={p.id} onClick={() => social.add(p.id)}>➕ Add {p.name}</button>)}
         {local || host?.id === id ? <button onClick={start}>Play again</button> : <p>The host can start a rematch.</p>}
         <button onClick={leave}>Leave</button>
       </div></div>}
@@ -280,6 +281,7 @@ export default function Room({ go, me, room, token, create }) {
           <small><i className={`dot ${i % 2 ? 'b' : 'w'}`} />{i % 2 ? 'Team B, black' : 'Team A, white'}</small>
           {p ? <><Avatar id={p.avatar} size={40} /><b>{p.name}{host?.id === p.id ? ' (host)' : ''}</b>
             {!local && <small>{!online.includes(p.id) ? 'Disconnected' : match ? 'Online' : p.ready || host?.id === p.id ? 'Ready' : 'Not ready'}</small>}
+            {!local && p.id !== id && social.canAdd(p.id) && <button onClick={() => social.add(p.id)}>➕ Add friend</button>}
             {!local && !match && host?.id === id && p.id !== id && <button onClick={() => act('kick_player', { p_user: p.id })}>Remove</button>}</>
             : !local && !match ? <button onClick={() => act('pick_seat', { p_seat: i })}>Sit here</button> : <span>Empty</span>}
           {s && i < 2 && <b className="score">{s.score[i]}</b>}

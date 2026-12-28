@@ -14,6 +14,7 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
   const [toast, setToast] = useState('');
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState(me.avatar);
+  const [problem, setProblem] = useState('');
   const [isNew, setNew] = useState(!me.name);
   const [code, setCode] = useState('');
   const [roomId, setRoomId] = useState(null);
@@ -38,7 +39,10 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
     const start = async () => {
       try {
         const session = await ensureSession();
-        if ((await supabase.rpc('save_profile', { p_name: me.name, p_avatar: me.avatar })).error || stop) return;
+        const saved = await supabase.rpc('save_profile', { p_name: me.name, p_avatar: me.avatar });
+        if (saved.error) return setProblem('Friends database is not set up. Run supabase-friends-system.sql in the Supabase SQL Editor.');
+        if (stop) return;
+        setProblem(''); load();
         await supabase.realtime.setAuth(session.access_token);
         channel = supabase.channel(`user:${session.user.id}`, { config: { private: true } });
         channel.on('broadcast', { event: 'social' }, () => load()).subscribe((s) => s === 'SUBSCRIBED' && load());
@@ -88,7 +92,9 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
   const inv = data?.invites.find((i) => new Date(i.expires) > Date.now());
 
   return (
-    <Ctx.Provider value={{ show: () => { setOpen(true); if (supabase) load(); }, lobby, badge: data?.incoming.length || 0 }}>
+    <Ctx.Provider value={{ show: () => { setOpen(true); if (supabase) load(); }, lobby,
+      add: async (id) => { await act('request', { id }); say('Friend request sent.'); },
+      canAdd: (id) => !!data && !['friends', 'outgoing'].some((l) => is(l, { id })), badge: data?.incoming.length || 0 }}>
       {children}
       {isNew && !location.pathname.startsWith('/practice') && <div className="modal"><div>
         <h2>Welcome to Carrom Club</h2>
@@ -99,7 +105,7 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
       {open && <div className="modal" onClick={(e) => e.target === e.currentTarget && setOpen(false)}><div className="panel">
         <button onClick={() => setOpen(false)}>✕ Close</button>
         <div className="row">{['Friends', 'Requests', 'Recent', 'Me'].map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}</div>
-        {!data ? <p>Connecting… If this stays, check your internet and the Friends SQL setup.</p> : tab === 'Me' ? <>
+        {!data ? <p>{problem || 'Connecting… check your internet if this stays.'}</p> : tab === 'Me' ? <>
           <p>{data.me.name}, {data.me.matches} matches started. Friend code: <b>{data.me.code}</b></p>
           <button onClick={() => navigator.clipboard.writeText(data.me.code).then(() => say('Code copied.'))}>Copy friend code</button>
           <input aria-label="Display name" maxLength={14} defaultValue={me.name} onBlur={(e) => e.target.value.trim() && setMe({ ...me, name: e.target.value.trim() })} />

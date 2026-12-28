@@ -1,6 +1,6 @@
 import Matter from 'matter-js';
 const { Engine, Bodies, Body, Composite } = Matter;
-export const PHYS = { r: 25, sr: 32, pocket: 43, friction: 0.018, bounce: 0.85, maxSpeed: 34, bonus: 3 };
+export const PHYS = { r: 25, sr: 32, pocket: 43, friction: 0.022, brake: 0.12, bounce: 0.82, maxSpeed: 36, bonus: 3 };
 const POCKETS = [[105,105],[895,105],[105,895],[895,895]];
 export const sideOf = (seat, n) => (n === 2 ? seat * 2 : seat);
 export const strikerPos = (side, u) => { const a = -side * Math.PI / 2; return { x: 500 + u * Math.cos(a) - 325 * Math.sin(a), y: 500 + u * Math.sin(a) + 325 * Math.cos(a) }; };
@@ -19,13 +19,20 @@ export function startShot(state, from, angle, power) {
   const coins = state.coins.filter((c) => c.on).map((c) => Object.assign(Bodies.circle(c.x, c.y, PHYS.r, opt), { coin: c.id }));
   const striker = Object.assign(Bodies.circle(from.x, from.y, PHYS.sr, { ...opt, density: 0.0016 }), { coin: 'S' });
   Composite.add(engine.world, [...walls, ...coins, striker]);
-  const speed = PHYS.maxSpeed * power / 100;
+  const speed = PHYS.maxSpeed * (power / 100) ** 1.15;
   Body.setVelocity(striker, { x: Math.cos(angle) * speed, y: Math.sin(angle) * speed });
   return { engine, bodies: [...coins, striker], fallen: [], steps: 0 };
 }
 
 export function step(sim) {
   Engine.update(sim.engine, 1000 / 240); sim.steps++;
+  // Constant braking like a real board, so pieces do not keep creeping.
+  sim.bodies.forEach((b) => {
+    const v = Body.getVelocity(b), speed = Math.hypot(v.x, v.y);
+    if (!speed) return;
+    const k = Math.max(0, speed - PHYS.brake / 4) / speed;
+    Body.setVelocity(b, { x: v.x * k, y: v.y * k });
+  });
   sim.bodies = sim.bodies.filter((b) => {
     if (!POCKETS.some(([x, y]) => Math.hypot(b.position.x - x, b.position.y - y) < PHYS.pocket)) return true;
     sim.fallen.push(b.coin); Composite.remove(sim.engine.world, b); return false;
