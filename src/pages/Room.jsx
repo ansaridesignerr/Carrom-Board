@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { draw } from '../components/Board.jsx';
 import Avatar from '../components/Avatar.jsx';
 import ChatDock from '../components/ChatDock.jsx';
-import { supabase } from '../net.js';
+import { useSocial } from '../social/Social.jsx';
+import { supabase, ensureSession } from '../net.js';
 import { prefs, beep } from '../sound.js';
 import { Menu, Invite, Winner } from '../components/Extras.jsx';
 import { EMOJIS } from '../config/brand.js';
@@ -22,6 +23,7 @@ export default function Room({ go, me, room, token, create }) {
   const [match, setMatch] = useState(null);
   const [log, setLog] = useState([]);
   const drag = useRef(null);
+  const social = useSocial();
   const [left, setLeft] = useState(room.timer);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState(local ? 'SUBSCRIBED' : 'CONNECTING');
@@ -69,12 +71,8 @@ export default function Room({ go, me, room, token, create }) {
     if (local || !supabase) return;
     let channel, poll, closed = false;
     (async () => {
-      let { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        const res = await supabase.auth.signInAnonymously();
-        if (res.error) return setError('Guest sign-in failed. Enable Anonymous sign-ins in Supabase.');
-        session = res.data.session;
-      }
+      let session;
+      try { session = await ensureSession(); } catch { return setError('Guest sign-in failed. Enable Anonymous sign-ins in Supabase.'); }
       const uid = session.user.id;
       const res = await supabase.rpc('enter_room', { p_token: token, p_create: !!create, p_mode: room.mode, p_timer: room.timer, p_name: me.name, p_avatar: me.avatar });
       if (res.error) return setError(ERRORS[res.error.message] || 'Could not open the room. Check the database setup.');
@@ -112,6 +110,8 @@ export default function Room({ go, me, room, token, create }) {
     if (!e) { await load(); send('changed', {}); }
   };
   useEffect(() => { if (local) start(); }, []);
+  const lobbyId = info && !info.state ? roomId.current : null;
+  useEffect(() => { social.lobby(lobbyId); return () => social.lobby(null); }, [lobbyId]);
   // Android back button: ask before leaving the room.
   const leaveRef = useRef(null);
   useEffect(() => {
@@ -273,7 +273,7 @@ export default function Room({ go, me, room, token, create }) {
   return (
     <main className="page">
       <div className="row"><button onClick={leave}>‹ Leave</button><Menu /></div>
-      {!local && !match && <Invite />}
+      {!local && !match && <><button onClick={social.show}>👥 Invite a friend</button><Invite /></>}
       {status !== 'SUBSCRIBED' && <p role="status">Connecting…</p>}
       <div className="seats">{Array.from({ length: size }, (_, i) => { const p = seats.find((q, n) => (q.seat ?? n) === i); return (
         <div key={i} className={`team ${i % 2 ? 'green' : ''} ${s?.turn === i ? 'turn' : ''}`}>

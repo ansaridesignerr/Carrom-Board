@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import Social from './social/Social.jsx';
 import Home from './pages/Home.jsx';
 import RoomForm from './pages/RoomForm.jsx';
 import Room from './pages/Room.jsx';
@@ -15,10 +16,13 @@ export default function App() {
   useEffect(() => { const pop = () => { if (location.pathname === current.current) return; current.current = location.pathname; setPath(location.pathname); setJoined(''); }; addEventListener('popstate', pop); return () => removeEventListener('popstate', pop); }, []);
   const enter = (t, isNew) => { go(`/room/${t}`); setJoined(t); setCreate(isNew); };
   const props = { go, me, setMe, room, setRoom, enter };
+  const page = () => {
   const token = path.startsWith('/room/') ? path.split('/')[2] : '';
   if (token) return joined === token ? <Room key={token} {...props} token={token} create={create} /> : <RoomForm {...props} join code={token} />;
   if (path === '/practice') return <Room {...props} me={{ ...me, name: me.name || 'Player 1' }} />;
   if (path === '/create') return <RoomForm {...props} />;
   if (path === '/join') return <RoomForm {...props} join />;
   return <Home {...props} />;
+  };
+  return <Social {...props}>{page()}</Social>;
 }
