@@ -1,0 +1,20 @@
+/* Lounge theme shared by every screen, matching the home design */
+body{font-family:Fredoka,sans-serif;font-weight:600;color:#fff;background:linear-gradient(#0a86b5 0,#22c3cf 36%,#d9a066 52%,#98532c 100%) fixed}
+h1,h2,button,.score,.chip span{font-family:'Lilita One',Fredoka,sans-serif;font-weight:400;letter-spacing:.3px}
+h2{font-size:2rem;margin:4px 0;color:#FFD83D;text-shadow:0 3px 0 #0b3b72,0 0 6px #0b3b72}
+button{font-size:1.1rem;color:#fff;border:2px solid #ffffffb0;background:linear-gradient(#4fd4ff,#1192ea 60%);box-shadow:inset 0 2px 2px #fff8,0 5px #0659a8;text-shadow:0 2px 2px #06335f}
+button:active{box-shadow:0 1px #0659a8}
+button.big{background:linear-gradient(#ffd02e,#f79a06 60%);box-shadow:inset 0 2px 2px #fff8,0 5px #b96000;text-shadow:0 2px 2px #7a3400;font-size:1.5rem}
+button.green,button.big.green{background:linear-gradient(#a5ee3a,#3fae10 60%);box-shadow:inset 0 2px 2px #fff8,0 5px #23700a;text-shadow:0 2px 2px #184d05}
+button[aria-pressed=true]{background:linear-gradient(#ffe45c,#ffb400);color:#5a2a00;text-shadow:none;border-color:#fff}
+input{background:#fff;border:3px solid #22b6e8;color:#123;font-family:Fredoka,sans-serif;font-weight:600}
+.avatars button{background:#ffffff40;padding:4px}.avatars button[aria-pressed=true]{background:#ffd02e}
+.modal{background:#04283fcc}.modal>div,.winner{background:linear-gradient(#1aa7d8,#0b6fa8);border:4px solid #fff;border-radius:26px}
+.team,.chip{background:linear-gradient(#ff6b6b,#d63447);border-color:#fff}.team.green,.chip.green{background:linear-gradient(#7be04a,#2f9e1c)}
+.team.turn,.chip.turn{box-shadow:0 0 0 3px #ffe45c,0 0 18px #ffe45c}
+.team,.chip{text-shadow:0 1px 2px #0008}.score{color:#fff35c}
+.pcard,.sheet{background:#0a5c8c;border:2px solid #fff}.bubble{background:#0a5c8c;border:2px solid #fff}
+.play .stage .board{filter:drop-shadow(0 8px 10px #0008)}
+.play header span,.hint{background:#06395acc;border-radius:12px;padding:4px 8px}
+.play header span.mine{background:#ffd02e;color:#5a2a00;text-shadow:none}
+.toast,.offline{color:#123}

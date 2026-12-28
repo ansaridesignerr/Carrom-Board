@@ -2,12 +2,12 @@ main.home{container-type:inline-size;max-width:520px;min-height:100dvh;margin:au
 .h-top{position:relative;aspect-ratio:1024/728;flex:none}
 .h-scene{width:100%;display:block;mask-image:linear-gradient(#000 93%,#0000)}
 .h-top h1{position:absolute;left:27%;top:11.8%;width:45.8%;margin:0;animation:h-bob 4s ease-in-out infinite}.h-top h1 img{width:100%;display:block}
-.h-top p{position:absolute;top:36.8%;left:0;right:0;margin:0;color:#fff;font:800 3.7cqw/1.2 'Baloo 2',cursive;text-shadow:0 0 3px #0b3b72,1px 1px 0 #0b3b72,-1px 1px 0 #0b3b72,0 2px 3px #0b3b72}
+.h-top p{position:absolute;top:36.8%;left:0;right:0;margin:0;color:#fff;font:800 3.7cqw/1.2 'Lilita One',cursive;text-shadow:0 0 3px #0b3b72,1px 1px 0 #0b3b72,-1px 1px 0 #0b3b72,0 2px 3px #0b3b72}
 .h-top nav{position:absolute;top:calc(8px + env(safe-area-inset-top));right:8px;display:flex;gap:6px}
 .h-icon,.h-gear>button{width:clamp(44px,11cqw,56px);height:clamp(44px,11cqw,56px);min-height:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:0 4px 6px #0005}
 .h-icon img,.h-gear img{width:100%;display:block}
 .h-cards{margin-bottom:auto;padding-top:2cqw!important;display:flex;flex-wrap:wrap;justify-content:center;gap:3.5cqw 2.5cqw;padding:0 3cqw}
-.home .hc{width:45.7cqw;max-width:238px;margin:0;border:2px solid #ffffff80;border-radius:6cqw;color:#fff;font:800 6.2cqw/1.05 'Baloo 2',cursive;text-shadow:-2px 0 var(--edge),2px 0 var(--edge),0 -2px var(--edge),0 3px var(--edge);background:linear-gradient(160deg,var(--top),var(--base) 55%);box-shadow:inset 0 3px 2px #fff7,0 7px var(--depth),0 12px 12px #0005;display:flex;align-items:center;justify-content:center;transition:transform .12s,filter .12s;animation:h-in .45s backwards}
+.home .hc{width:45.7cqw;max-width:238px;margin:0;border:2px solid #ffffff80;border-radius:6cqw;color:#fff;font:800 6.2cqw/1.05 'Lilita One',cursive;text-shadow:-2px 0 var(--edge),2px 0 var(--edge),0 -2px var(--edge),0 3px var(--edge);background:linear-gradient(160deg,var(--top),var(--base) 55%);box-shadow:inset 0 3px 2px #fff7,0 7px var(--depth),0 12px 12px #0005;display:flex;align-items:center;justify-content:center;transition:transform .12s,filter .12s;animation:h-in .45s backwards}
 .home .hc.big{flex-direction:column;justify-content:flex-end;aspect-ratio:470/310;padding:1cqw 1cqw 2cqw}
 .hc.big img{width:80%;height:68%;object-fit:contain}
 .home .hc.small{min-height:18cqw;padding:1cqw;gap:1cqw;font-size:4.6cqw}
@@ -16,6 +16,17 @@ main.home{container-type:inline-size;max-width:520px;min-height:100dvh;margin:au
 .orange{--top:#ffd02e;--base:#f79a06;--depth:#b96000;--edge:#8a3c05}.purple{--top:#b869f5;--base:#8530d6;--depth:#55169a;--edge:#420f7a}.cyan{--top:#4fd4ff;--base:#1192ea;--depth:#0659a8;--edge:#08457f}
 .home .hc:active{transform:translateY(5px) scale(.97)}
 @media(hover:hover){.home .hc:hover,.h-icon:hover{filter:brightness(1.08)}}
-.home footer{padding:18px 8px 0;font:800 4cqw 'Baloo 2',cursive;color:#fff;text-shadow:0 2px 3px #4a1e05}
+.home footer{padding:18px 8px 0;font:800 4cqw 'Lilita One',cursive;color:#fff;text-shadow:0 2px 3px #4a1e05}
 @media(min-width:520px){.h-top p{font-size:19px}.home .hc{border-radius:30px;font-size:30px}.home .hc.small{font-size:23px;min-height:92px}.hc.small img{height:76px}.home footer{font-size:20px}}
 @keyframes h-bob{50%{transform:translateY(-3px)}}@keyframes h-in{from{opacity:0;transform:translateY(14px)}}
+/* Cards grow to fill the whole screen height */
+main.home{height:100dvh;min-height:560px;overflow:hidden auto}
+.h-cards{flex:1;display:grid!important;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(18cqw,1fr);grid-template-rows:minmax(31cqw,1.9fr);gap:4cqw 3cqw!important;margin:0!important;padding:3cqw 4cqw 2cqw!important;min-height:0}
+.home .hc{width:100%;max-width:none;min-height:0;font-weight:400;letter-spacing:.3px;text-shadow:0 2px 0 var(--edge),0 0 4px var(--edge)}
+.home .hc.big{aspect-ratio:auto;font-size:7.4cqw;max-height:72cqw}
+.home .hc.small{font-size:5.6cqw;max-height:36cqw}
+.hc.big img{flex:1;min-height:0;width:90%;height:auto}
+.hc.small img{height:80%;max-height:22cqw}
+.hc.cyan{grid-column:1/-1;width:62%;justify-self:center}
+.home footer{padding-top:6px;font-weight:400}.h-top p{font-weight:400;font-size:4.1cqw}
+@media(min-width:520px){.home .hc.big{font-size:36px}.home .hc.small{font-size:28px}.h-top p{font-size:21px}}
