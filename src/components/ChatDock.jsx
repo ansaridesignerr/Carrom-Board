@@ -12,10 +12,11 @@ export default function ChatDock({ log, onSend }) {
   const toggle = (p) => setPanel(panel === p ? '' : p);
   return (
     <section className="dock">
+      {panel && <div className="backdrop" onClick={() => setPanel('')} />}
       {pop && <div key={pop.k} className="bubble">{pop.name}: {pop.text}</div>}
-      {panel === 'emoji' && <div className="sheet grid">{EMOJIS.map((e) => <button key={e} onClick={() => send(e)}>{e}</button>)}</div>}
-      {panel === 'quick' && <div className="sheet">{QUICK.map((q) => <button key={q} onClick={() => send(q)}>{q}</button>)}</div>}
-      {panel === 'chat' && <div className="sheet"><div className="log">{log.length ? log.map((m, i) => <p key={i}><b>{m.name}:</b> {m.text}</p>) : <p>No messages yet. Say hello.</p>}</div>
+      {panel === 'emoji' && <div className="sheet grid"><div className="close"><button aria-label="Close" onClick={() => setPanel('')}>✕</button></div>{EMOJIS.map((e) => <button key={e} onClick={() => send(e)}>{e}</button>)}</div>}
+      {panel === 'quick' && <div className="sheet"><div className="close"><button aria-label="Close" onClick={() => setPanel('')}>✕</button></div>{QUICK.map((q) => <button key={q} onClick={() => send(q)}>{q}</button>)}</div>}
+      {panel === 'chat' && <div className="sheet"><div className="close"><button aria-label="Close" onClick={() => setPanel('')}>✕</button></div><div className="log">{log.length ? log.map((m, i) => <p key={i}><b>{m.name}:</b> {m.text}</p>) : <p>No messages yet. Say hello.</p>}</div>
         <input value={text} maxLength={120} placeholder="Message" aria-label="Message" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send(text)} /><button onClick={() => send(text)}>Send</button></div>}
       <nav className="row">{[['chat','💬 Chat'],['emoji','😊 Emoji'],['quick','⚡ Quick']].map(([p, l]) => <button key={p} aria-pressed={panel === p} onClick={() => toggle(p)}>{l}</button>)}</nav>
     </section>

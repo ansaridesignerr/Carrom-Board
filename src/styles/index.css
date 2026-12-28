@@ -51,3 +51,8 @@ main.play{position:fixed;inset:0;max-width:600px;margin:auto;height:100dvh;overf
 .play .dock nav button{min-height:36px;padding:2px 6px}
 .offline{position:fixed;top:env(safe-area-inset-top);left:8px;right:8px;z-index:30;background:#FFF0CC;color:#42271F;border:2px solid #FFC45C;border-radius:12px;padding:8px;font-weight:800}
 body{overflow-x:hidden}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:3px double}
+.dot.w{background:#FFF9E8;border-color:#8d7f68}.dot.b{background:#241716;border-color:#b09a96}
+.play header span.mine{background:#FFC45C;color:#42271F;border-radius:12px;padding:4px}
+.backdrop{position:fixed;inset:0;z-index:1}.dock nav{position:relative;z-index:2}
+.close{width:100%;display:flex;justify-content:flex-end}.close button{min-height:32px;width:36px;padding:0}

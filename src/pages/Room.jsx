@@ -161,14 +161,31 @@ export default function Room({ go, me, room, token, create }) {
       c.translate(500, 500); c.rotate(side * Math.PI / 2); c.translate(-500, -500);
       draw(c, true);
       const disc = (x, y, r, fill, edge) => { c.fillStyle = 'rgba(66,39,31,.35)'; c.beginPath(); c.arc(x + 3, y + 5, r, 0, 7); c.fill(); c.fillStyle = fill; c.strokeStyle = edge; c.lineWidth = 4; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(x, y, r * 0.55, 0, 7); c.lineWidth = 2; c.stroke(); };
-      const look = { w: ['#FFF9E8', '#b9ac95'], b: ['#3b2a29', '#806a66'], q: ['#A73B43', '#FFC45C'] };
+      const look = { w: ['#FFF9E8', '#b9ac95'], b: ['#3b2a29', '#806a66'], q: ['#F0102F', '#FFE066'] };
+      const pulse = prefs.calm ? 0.5 : (Math.sin(performance.now() / 220) + 1) / 2;
+      const crown = (x, y) => {
+        c.save(); c.translate(x, y); c.rotate(-side * Math.PI / 2);
+        c.strokeStyle = '#FFE066'; c.lineWidth = 5; c.beginPath(); c.arc(0, 0, PHYS.r + 5 + pulse * 5, 0, 7); c.stroke();
+        c.beginPath(); [[-18, 11], [-21, -14], [-9, -3], [0, -19], [9, -3], [21, -14], [18, 11]].forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath();
+        c.fillStyle = '#FFD21F'; c.fill(); c.strokeStyle = '#6b2a00'; c.lineWidth = 3; c.stroke(); c.restore();
+      };
       const bodies = sim.current?.bodies;
       if (bodies) bodies.forEach((b) => disc(b.position.x, b.position.y, b.circleRadius, ...(b.coin === 'S' ? ['#FFF0CC', '#236547'] : look[st.coins[b.coin].c])));
+      if (bodies) bodies.forEach((b) => b.coin === 0 && crown(b.position.x, b.position.y));
       else {
         st.coins.forEach((k) => k.on && disc(k.x, k.y, PHYS.r, ...look[k.c]));
+        if (st.coins[0].on) crown(st.coins[0].x, st.coins[0].y);
         if (st.winner !== null) return;
         const p = strikerPos(sideOf(st.turn, g.seats.length), aim.current.u);
+        // Pulsing glow and arrow mark the striker of the player whose turn it is.
+        c.save(); c.shadowColor = '#fff'; c.shadowBlur = 25;
+        c.strokeStyle = '#00E5FF'; c.lineWidth = 9; c.beginPath(); c.arc(p.x, p.y, PHYS.sr + 12 + pulse * 14, 0, 7); c.stroke(); c.restore();
         disc(p.x, p.y, PHYS.sr, '#FFF0CC', blocked(st, p) ? '#d00' : '#236547');
+        if (aim.current.a === null) {
+          c.save(); c.translate(p.x, p.y); c.rotate(-sideOf(st.turn, g.seats.length) * Math.PI / 2);
+          c.translate(0, -62 - pulse * 14); c.beginPath(); c.moveTo(-22, -26); c.lineTo(22, -26); c.lineTo(0, 4); c.closePath();
+          c.fillStyle = '#00E5FF'; c.fill(); c.strokeStyle = '#073b46'; c.lineWidth = 4; c.stroke(); c.restore();
+        }
         if (aim.current.a !== null && prefs.guide) { c.setLineDash([12, 12]); c.strokeStyle = '#fff'; c.lineWidth = 5; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x + (80 + aim.current.p * 3.2) * Math.cos(aim.current.a), p.y + (80 + aim.current.p * 3.2) * Math.sin(aim.current.a)); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(p.x, p.y, PHYS.sr + 8 + aim.current.p / 2, 0, 7); c.strokeStyle = `hsl(${120 - aim.current.p * 1.2} 90% 45%)`; c.lineWidth = 7; c.stroke(); }
       }
     };
@@ -235,11 +252,11 @@ export default function Room({ go, me, room, token, create }) {
   if (error) return <main className="page"><h2>{error}</h2><button onClick={() => go('/')}>Back</button></main>;
   if (match) return (
     <main className="play">
-      <header><button onClick={leave} aria-label="Leave room">‹</button><span role="status">{s.winner !== null ? 'Match over' : status !== 'SUBSCRIBED' ? 'Connecting…' : `${seats[s.turn].name}’s turn, ${left}s${s.pending ? '. Cover the queen' : ''}`}</span><Menu label="⚙" /></header>
+      <header><button onClick={leave} aria-label="Leave room">‹</button><span role="status" className={myTurn ? 'mine' : ''}>{s.winner !== null ? 'Match over' : status !== 'SUBSCRIBED' ? 'Connecting…' : `${myTurn && !local ? 'Your turn!' : `${seats[s.turn].name}’s turn`} ${left}s${s.pending ? '. Cover the queen' : ''}`}</span><Menu label="⚙" /></header>
       <div className="players">{seats.map((p, i) => (
         <div key={i} className={`chip ${i % 2 ? 'green' : ''} ${s.turn === i ? 'turn' : ''}`}>
           <Avatar id={p.avatar} size={30} />
-          <span>{p.name}<small>{!local && !online.includes(p.id) ? 'Disconnected' : i % 2 ? 'Black' : 'White'}</small></span>
+          <span>{p.name}<small><i className={`dot ${i % 2 ? 'b' : 'w'}`} />{!local && !online.includes(p.id) ? 'Disconnected' : i % 2 ? 'Black' : 'White'}{s.turn === i ? ' • Playing' : ''}</small></span>
           <b className="score">{s.score[i % 2]}</b>
         </div>))}</div>
       <div className="stage"><canvas ref={canvas} className="board" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} /></div>
@@ -260,7 +277,7 @@ export default function Room({ go, me, room, token, create }) {
       {status !== 'SUBSCRIBED' && <p role="status">Connecting…</p>}
       <div className="seats">{Array.from({ length: size }, (_, i) => { const p = seats.find((q, n) => (q.seat ?? n) === i); return (
         <div key={i} className={`team ${i % 2 ? 'green' : ''} ${s?.turn === i ? 'turn' : ''}`}>
-          <small>{i % 2 ? 'Team B, black' : 'Team A, white'}</small>
+          <small><i className={`dot ${i % 2 ? 'b' : 'w'}`} />{i % 2 ? 'Team B, black' : 'Team A, white'}</small>
           {p ? <><Avatar id={p.avatar} size={40} /><b>{p.name}{host?.id === p.id ? ' (host)' : ''}</b>
             {!local && <small>{!online.includes(p.id) ? 'Disconnected' : match ? 'Online' : p.ready || host?.id === p.id ? 'Ready' : 'Not ready'}</small>}
             {!local && !match && host?.id === id && p.id !== id && <button onClick={() => act('kick_player', { p_user: p.id })}>Remove</button>}</>
