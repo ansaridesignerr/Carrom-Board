@@ -1,6 +1,6 @@
 import Matter from 'matter-js';
 const { Engine, Bodies, Body, Composite } = Matter;
-export const PHYS = { r: 25, sr: 32, pocket: 43, friction: 0.022, brake: 0.12, bounce: 0.82, maxSpeed: 36, bonus: 3 };
+export const PHYS = { r: 25, sr: 32, pocket: 43, strikerPocket: 37, friction: 0.022, brake: 0.12, bounce: 0.82, maxSpeed: 50, bonus: 3 };
 const POCKETS = [[105,105],[895,105],[105,895],[895,895]];
 export const sideOf = (seat, n) => (n === 2 ? seat * 2 : seat);
 export const strikerPos = (side, u) => { const a = -side * Math.PI / 2; return { x: 500 + u * Math.cos(a) - 325 * Math.sin(a), y: 500 + u * Math.sin(a) + 325 * Math.cos(a) }; };
@@ -34,7 +34,8 @@ export function step(sim) {
     Body.setVelocity(b, { x: v.x * k, y: v.y * k });
   });
   sim.bodies = sim.bodies.filter((b) => {
-    if (!POCKETS.some(([x, y]) => Math.hypot(b.position.x - x, b.position.y - y) < PHYS.pocket)) return true;
+    const reach = b.coin === 'S' ? PHYS.strikerPocket : PHYS.pocket; // striker must be more than half inside
+    if (!POCKETS.some(([x, y]) => Math.hypot(b.position.x - x, b.position.y - y) < reach)) return true;
     sim.fallen.push(b.coin); (sim.at ||= {})[b.coin] = POCKETS.findIndex(([x, y]) => Math.hypot(b.position.x - x, b.position.y - y) < PHYS.pocket); Composite.remove(sim.engine.world, b); return false;
   });
   return sim.steps > 2880 || (sim.steps > 10 && sim.bodies.every((b) => b.speed < 0.12));
@@ -69,6 +70,8 @@ export function resolve(state, sim, players) {
     else if (queenNow) { s.pending = true; again = true; }
     else { putBack(s, s.coins[0]); s.pending = false; }
   }
+  // Combo: own-colour coins pocketed in one unbroken turn. finish() clears it when the turn passes.
+  if (own.length && !foul) s.combo = { seat: s.turn, n: (s.combo?.seat === s.turn ? s.combo.n : 0) + own.length };
   [0, 1].forEach((t) => {
     const c = t ? 'b' : 'w';
     if (s.coins.some((x) => x.on && x.c === c)) return;
@@ -79,7 +82,7 @@ export function resolve(state, sim, players) {
 }
 
 export function finish(s, again, players) {
-  if (!again) { if (s.pending) { putBack(s, s.coins[0]); s.pending = false; } s.turn = s.order ? s.order[(s.order.indexOf(s.turn) + 1) % s.order.length] : (s.turn + 1) % players; }
+  if (!again) { s.combo = null; if (s.pending) { putBack(s, s.coins[0]); s.pending = false; } s.turn = s.order ? s.order[(s.order.indexOf(s.turn) + 1) % s.order.length] : (s.turn + 1) % players; }
   s.score = [0, 1].map((t) => s.coins.filter((c) => !c.on && c.c === (t ? 'b' : 'w')).length + (s.queen === t ? PHYS.bonus : 0));
   s.v++; return s;
 }

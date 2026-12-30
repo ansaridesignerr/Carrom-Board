@@ -78,10 +78,10 @@ export default function Room({ go, me, room, token, create }) {
     let channel, poll, closed = false;
     (async () => {
       let session;
-      try { session = await ensureSession(); } catch { return setError('Guest sign-in failed. Enable Anonymous sign-ins in Supabase.'); }
+      try { session = await ensureSession(); } catch (e) { return setError(/anonymous/i.test(e.message) ? 'Guest sign-in failed. Enable Anonymous sign-ins in Supabase.' : 'Guest sign-in did not complete. Please try again.'); }
       const uid = session.user.id;
       const res = await supabase.rpc('enter_room', { p_token: token, p_create: !!create, p_mode: room.mode, p_timer: room.timer, p_name: me.name, p_avatar: me.avatar });
-      if (res.error) return setError(ERRORS[res.error.message] || 'Could not open the room. Check the database setup.');
+      if (res.error) return setError(ERRORS[res.error.message] || res.error.code === 'PGRST202' ? 'Could not open the room. Check the database setup.' : 'Could not open the room. Please try again.');
       if (closed) return;
       roomId.current = res.data; setId(uid);
       await supabase.realtime.setAuth(session.access_token);
@@ -248,12 +248,12 @@ export default function Room({ go, me, room, token, create }) {
   leaveRef.current = leave;
 
   if (!local && !supabase) return <main className="page"><h2>Online play is not set up</h2><p>Add the two Supabase keys in Vercel, then redeploy. Steps are in the README.</p><button onClick={() => go('/')}>Back</button></main>;
-  if (error) return <main className="page"><h2>{error}</h2><button onClick={() => go('/')}>Back</button></main>;
+  if (error) return <main className="page"><h2>{error}</h2><button onClick={() => location.reload()}>Try again</button><button onClick={() => go('/')}>Back</button></main>;
   if (match) return (
     <main className="play">
       <header><button onClick={leave} aria-label="Leave room">‹</button><Menu label="⚙" /></header>
       <Players seats={seats} s={s} online={online} local={local} ring={ring} />
-      <div className="stage"><canvas ref={canvas} className="board" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} /></div>
+      <div className="stage">{s.combo?.n > 1 && <div key={s.combo.n} className="combo" role="status">{seats[s.combo.seat]?.name} <b>{s.combo.n}x</b> COMBO! 🔥</div>}<canvas ref={canvas} className="board" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} /></div>
       <input ref={slider} className="slider" type="range" min="-250" max="250" defaultValue="0" aria-label="Move striker" disabled={!myTurn} onInput={slide} onPointerUp={() => share(true)} />
       <p className="hint" role="status">{s.winner !== null ? 'Match over' : status !== 'SUBSCRIBED' ? 'Connecting…' : s.pending ? 'Cover the queen' : myTurn ? 'Slide to move, pull the striker to shoot.' : `${seats[s.turn].name}’s turn`}</p>
       {s.winner !== null && <div className="modal"><div>

@@ -23,7 +23,7 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
   const say = (t) => { setToast(t); setTimeout(() => setToast(''), 3500); };
   const rpc = async (fn, args) => {
     const res = await supabase.rpc(fn, args);
-    if (res.error) say(ERR[res.error.message] || 'Something went wrong. Check your connection.');
+    if (res.error) say(ERR[res.error.message] || 'Something went wrong. Please try again.');
     return res;
   };
   const load = async (online = document.visibilityState === 'visible') => {
@@ -35,13 +35,15 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
 
   useEffect(() => {
     if (!supabase || !me.name) return;
-    let channel, timer, stop = false;
+    let channel, timer, retry, tries = 0, stop = false;
     const vis = () => load();
     const start = async () => {
       try {
         const session = await ensureSession();
         const saved = await supabase.rpc('save_profile', { p_name: me.name, p_avatar: me.avatar });
-        if (saved.error) return setProblem('Friends database is not set up. Run supabase-friends-system.sql in the Supabase SQL Editor.');
+        if (saved.error?.code === 'PGRST202') return setProblem('Friends database is not set up. Run supabase-friends-system.sql in the Supabase SQL Editor.');
+        // save_profile writes the same values each time, so repeating it is safe.
+        if (saved.error) throw saved.error;
         if (stop) return;
         setProblem(''); load();
         await supabase.realtime.setAuth(session.access_token);
@@ -49,10 +51,13 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
         channel.on('broadcast', { event: 'social' }, () => load()).subscribe((s) => s === 'SUBSCRIBED' && load());
         timer = setInterval(() => document.visibilityState === 'visible' && load(), 25000);
         document.addEventListener('visibilitychange', vis);
-      } catch { say('Could not sign in. Friends are unavailable right now.'); }
+      } catch {
+        if (!stop && tries < 4) retry = setTimeout(start, 2000 * 2 ** tries++);
+        else say('Friends are unavailable right now.');
+      }
     };
     const delay = setTimeout(start, 800);
-    return () => { stop = true; clearTimeout(delay); clearInterval(timer); document.removeEventListener('visibilitychange', vis); if (channel) supabase.removeChannel(channel); };
+    return () => { stop = true; clearTimeout(delay); clearTimeout(retry); clearInterval(timer); document.removeEventListener('visibilitychange', vis); if (channel) supabase.removeChannel(channel); };
   }, [me.name, me.avatar]);
 
   const act = async (action, p, extra) => { await rpc('friend_action', { p_action: action, p_user: p?.id, ...extra }); load(); };
@@ -114,7 +119,7 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
       {open && tab !== 'Me' && <div className="modal" onClick={(e) => e.target === e.currentTarget && setOpen(false)}><div className="panel">
         <button onClick={() => setOpen(false)}>✕ Close</button>
         <div className="row">{['Friends', 'Requests', 'Recent'].map((t) => <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>)}</div>
-        {!data ? <p>{problem || 'Connecting… check your internet if this stays.'}</p> : <>          {tab === 'Friends' && <div className="row"><input placeholder="Friend code" aria-label="Friend code" value={code} onChange={(e) => setCode(e.target.value)} /><button disabled={!code.trim()} onClick={() => { act('request', null, { p_code: code }); setCode(''); }}>Add</button></div>}
+        {!data ? <p>{problem || 'Connecting…'}</p> : <>          {tab === 'Friends' && <div className="row"><input placeholder="Friend code" aria-label="Friend code" value={code} onChange={(e) => setCode(e.target.value)} /><button disabled={!code.trim()} onClick={() => { act('request', null, { p_code: code }); setCode(''); }}>Add</button></div>}
           {tab === 'Friends' && <small>{data.friends.length} friends</small>}
           {tab === 'Friends' && data.blocked.map((p) => <button key={p.id} onClick={() => act('unblock', p)}>Unblock {p.name}</button>)}
           {lists[tab].length ? lists[tab] : <p>{{ Friends: 'No friends yet. Add someone you have played with.', Requests: 'No pending requests.', Recent: 'Play a match and your partners appear here.' }[tab]}</p>}
