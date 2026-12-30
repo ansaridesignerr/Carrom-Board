@@ -14,7 +14,7 @@ export default function RoomForm({ go, me, setMe, room, setRoom, join, code = ''
   if (!join) return <CreateRoom go={go} me={me} room={room} setRoom={setRoom} submit={submit} error={error} />;
   return (
     <main className="page">
-      <button className="back" onClick={() => go('/')}>‹ Back</button>
+      <button className="back" onClick={() => go('/carrom')}>‹ Back</button>
       <h2>{join ? 'Join a room' : 'Create a private room'}</h2>
       <input placeholder="Nickname" aria-label="Nickname" maxLength={14} value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} />
       <div className="avatars">{Array.from({ length: 12 }, (_, i) => <button key={i} aria-pressed={me.avatar === i} onClick={() => setMe({ ...me, avatar: i })}><Avatar id={i} /></button>)}</div>

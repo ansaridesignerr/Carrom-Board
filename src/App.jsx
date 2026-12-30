@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Social from './social/Social.jsx';
+import Games from './pages/Games.jsx';
+import SnakeLudo, { SnakeInvite } from './games/snake-ludo/SnakeLudo.jsx';
 import Home from './pages/Home.jsx';
 import RoomForm from './pages/RoomForm.jsx';
 import Room from './pages/Room.jsx';
@@ -22,7 +24,9 @@ export default function App() {
   if (path === '/practice') return <Room {...props} me={{ ...me, name: me.name || 'Player 1' }} />;
   if (path === '/create') return <RoomForm {...props} />;
   if (path === '/join') return <RoomForm {...props} join />;
-  return <Home {...props} />;
+  if (path === '/carrom') return <Home {...props} />;
+  if (path.startsWith('/snake-ludo')) return <SnakeLudo {...props} code={(path.split('/')[3] || '').toUpperCase()} />;
+  return <Games {...props} />;
   };
-  return <Social {...props}>{page()}</Social>;
+  return <Social {...props}>{page()}<SnakeInvite {...props} /></Social>;
 }

@@ -15,7 +15,7 @@ export default function CreateRoom({ go, me, room, setRoom, submit, error }) {
       <header>
         <div className="cr-help"><Menu label="?" /></div>
         <h2>Carrom</h2>
-        <button className="cr-x" aria-label="Back" onClick={() => go('/')}>✕</button>
+        <button className="cr-x" aria-label="Back" onClick={() => go('/carrom')}>✕</button>
       </header>
       <div className="cr-modes">
         {[['1v1', '1 VS 1', '2'], ['2v2', 'Team', 'VS']].map(([m, label, badge]) => (

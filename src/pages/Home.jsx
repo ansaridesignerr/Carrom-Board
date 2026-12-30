@@ -31,6 +31,7 @@ export default function Home({ go, enter }) {
         <h1 className="h-sr">{BRAND.name}</h1>
         <p className="h-sr">{BRAND.tagline}</p>
         <nav>
+          <button className="h-icon" aria-label="All games" onClick={() => go('/')}>🏠</button>
           <button className="h-icon" aria-label="Profile" onClick={() => social.show('Me')}><img src={profile} alt="" /></button>
           <div className="h-gear"><Menu label={<img src={settings} alt="Settings" />} /></div>
         </nav>

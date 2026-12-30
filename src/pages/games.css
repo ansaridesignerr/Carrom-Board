@@ -1,0 +1,12 @@
+body main.lobby{width:100%;max-width:480px;min-height:100dvh;margin:0 auto;padding:env(safe-area-inset-top) 0 0;display:flex;flex-direction:column;gap:0;background:#0d5470}
+.lobby .slice{position:relative;flex:none}
+.lobby .slice>img{display:block;width:100%;height:auto}
+.lobby .fill{flex:1 0 auto;display:flex;align-items:center;justify-content:center;min-height:12px;background-size:100% 100%}
+.lobby .bar{position:sticky;bottom:0;z-index:2;padding-bottom:env(safe-area-inset-bottom);background:#0d5470}
+.lobby button.spot,.lobby .gear>button{position:absolute;margin:0;padding:0;min-height:0;border:0;border-radius:14px;background:none;box-shadow:none}
+.lobby .gear{position:absolute;left:88%;top:3.5%;width:10%;height:17%}
+.lobby .gear>button{inset:0;width:100%;height:100%;border-radius:50%}
+.lobby button.spot:active,.lobby .gear>button:active{transform:none;background:#ffffff30;box-shadow:none}
+.lobby .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lobby .bar em{position:absolute;left:41%;top:8%;padding:0 7px;border-radius:10px;background:#e8213b;font:800 12px/20px Nunito,sans-serif;font-style:normal;pointer-events:none}
+.lobby-install{margin:4px 0;font-size:15px}

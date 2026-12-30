@@ -244,11 +244,11 @@ export default function Room({ go, me, room, token, create }) {
     if (e) return alert('Message not sent. Wait a moment and try again.');
     await load(); send('changed', {});
   };
-  const leave = async () => { if (!confirm('Leave this room?')) return; if (!local && roomId.current) { await supabase.rpc('leave_room', { p_room: roomId.current }); send('changed', {}); } go('/'); };
+  const leave = async () => { if (!confirm('Leave this room?')) return; if (!local && roomId.current) { await supabase.rpc('leave_room', { p_room: roomId.current }); send('changed', {}); } go('/carrom'); };
   leaveRef.current = leave;
 
-  if (!local && !supabase) return <main className="page"><h2>Online play is not set up</h2><p>Add the two Supabase keys in Vercel, then redeploy. Steps are in the README.</p><button onClick={() => go('/')}>Back</button></main>;
-  if (error) return <main className="page"><h2>{error}</h2><button onClick={() => location.reload()}>Try again</button><button onClick={() => go('/')}>Back</button></main>;
+  if (!local && !supabase) return <main className="page"><h2>Online play is not set up</h2><p>Add the two Supabase keys in Vercel, then redeploy. Steps are in the README.</p><button onClick={() => go('/carrom')}>Back</button></main>;
+  if (error) return <main className="page"><h2>{error}</h2><button onClick={() => location.reload()}>Try again</button><button onClick={() => go('/carrom')}>Back</button></main>;
   if (match) return (
     <main className="play">
       <header><button onClick={leave} aria-label="Leave room">‹</button><Menu label="⚙" /></header>
