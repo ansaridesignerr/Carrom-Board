@@ -253,7 +253,7 @@ export default function Room({ go, me, room, token, create }) {
     <main className="play">
       <header><button onClick={leave} aria-label="Leave room">‹</button><Menu label="⚙" /></header>
       <Players seats={seats} s={s} online={online} local={local} ring={ring} />
-      <div className="stage">{s.combo?.n > 1 && <div key={s.combo.n} className="combo" role="status">{seats[s.combo.seat]?.name} <b>{s.combo.n}x</b> COMBO! 🔥</div>}<canvas ref={canvas} className="board" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} /></div>
+      <div className="stage">{s.combo?.n > 1 && <div key={s.combo.n} className="combo" role="status"><b>{s.combo.n}x</b></div>}<canvas ref={canvas} className="board" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} /></div>
       <input ref={slider} className="slider" type="range" min="-250" max="250" defaultValue="0" aria-label="Move striker" disabled={!myTurn} onInput={slide} onPointerUp={() => share(true)} />
       <p className="hint" role="status">{s.winner !== null ? 'Match over' : status !== 'SUBSCRIBED' ? 'Connecting…' : s.pending ? 'Cover the queen' : myTurn ? 'Slide to move, pull the striker to shoot.' : `${seats[s.turn].name}’s turn`}</p>
       {s.winner !== null && <div className="modal"><div>
