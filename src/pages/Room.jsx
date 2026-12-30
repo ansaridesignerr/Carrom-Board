@@ -110,7 +110,7 @@ export default function Room({ go, me, room, token, create }) {
   const mySeat = local ? s?.turn ?? 0 : seats.findIndex((p) => p?.id === id);
   const view = local || mySeat < 0 ? 0 : sideOf(mySeat, seats.length);
   const myTurn = s && s.winner === null && !busy && mySeat === s.turn;
-  useFlights(s, canvas, s && local ? sideOf(s.turn, 2) : view);
+  useFlights(s, canvas, local ? 0 : view);
   const firstState = () => { const order = people.map((p) => p.seat).sort(); return { ...newState(), order, turn: order[0] }; };
   const canStart = size === 4 ? people.length >= 3 : people.length === 2;
   const start = async () => {
@@ -169,11 +169,11 @@ export default function Room({ go, me, room, token, create }) {
       if (!g || !cv) return;
       // Turn timer: the green ring around the active player's avatar empties.
       if (ring.current && !sim.current) ring.current.style.strokeDashoffset = 100 - Math.max(0, Math.min(1, (deadline.current - Date.now()) / (g.timer * 1000))) * 100;
-      if (slider.current) slider.current.value = aim.current.u;
+      if (slider.current) slider.current.value = (local && st.turn === 1 ? -1 : 1) * aim.current.u;
       const px = Math.round(cv.clientWidth * devicePixelRatio);
       if (cv.width !== px) cv.width = cv.height = px;
       const c = cv.getContext('2d'), st = g.state;
-      const side = local ? sideOf(st.turn, 2) : view;
+      const side = local ? 0 : view; // practice: the board never turns
       c.setTransform(px / 1000, 0, 0, px / 1000, 0, 0); c.clearRect(0, 0, 1000, 1000);
       c.translate(500, 500); c.rotate(side * Math.PI / 2); c.translate(-500, -500);
       draw(c, true);
@@ -201,8 +201,9 @@ export default function Room({ go, me, room, token, create }) {
     return () => cancelAnimationFrame(frame);
   }, [view, seats.length]);
 
-  // Screen frame: the active player's striker is always at (u, 325) from the board centre.
-  const spot = (e) => { const r = canvas.current.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 1000 - 500, y: (e.clientY - r.top) / r.height * 1000 - 500 }; };
+  // Input frame: the active striker is at (u, 325). In practice player 2 sits at the top, so flip.
+  const flip = local && s?.turn === 1 ? -1 : 1;
+  const spot = (e) => { const r = canvas.current.getBoundingClientRect(); return { x: flip * ((e.clientX - r.left) / r.width * 1000 - 500), y: flip * ((e.clientY - r.top) / r.height * 1000 - 500) }; };
   const clamp = (x) => Math.max(-250, Math.min(250, x));
   const share = (force) => { if (force || Date.now() - sent.current > 80) { sent.current = Date.now(); send('aim', aim.current); } };
   const down = (e) => {
@@ -221,7 +222,7 @@ export default function Room({ go, me, room, token, create }) {
     aim.current = { u: aim.current.u, a: pull < 45 ? null : Math.atan2(-py, -px) - side * Math.PI / 2, p: Math.max(8, Math.min(100, (pull - 45) / 2.2)) };
     share();
   };
-  const slide = (e) => { if (!myTurn || sim.current) return; aim.current = { u: clamp(+e.target.value), a: null }; share(); };
+  const slide = (e) => { if (!myTurn || sim.current) return; aim.current = { u: clamp(flip * e.target.value), a: null }; share(); };
   const up = (e) => {
     const d = drag.current;
     drag.current = null;
