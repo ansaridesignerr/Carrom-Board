@@ -79,7 +79,7 @@ export function resolve(state, sim, players) {
 }
 
 export function finish(s, again, players) {
-  if (!again) { if (s.pending) { putBack(s, s.coins[0]); s.pending = false; } s.turn = (s.turn + 1) % players; }
+  if (!again) { if (s.pending) { putBack(s, s.coins[0]); s.pending = false; } s.turn = s.order ? s.order[(s.order.indexOf(s.turn) + 1) % s.order.length] : (s.turn + 1) % players; }
   s.score = [0, 1].map((t) => s.coins.filter((c) => !c.on && c.c === (t ? 'b' : 'w')).length + (s.queen === t ? PHYS.bonus : 0));
   s.v++; return s;
 }

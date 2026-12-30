@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { newToken, tokenFrom } from '../roomCode.js';
+import CreateRoom from './CreateRoom.jsx';
 import Avatar from '../components/Avatar.jsx';
 export default function RoomForm({ go, me, setMe, room, setRoom, join, code = '', enter }) {
   const [roomCode, setCode] = useState(code);
@@ -6,9 +8,10 @@ export default function RoomForm({ go, me, setMe, room, setRoom, join, code = ''
   const submit = () => {
     if (!me.name.trim()) return setError('Enter a nickname to continue.');
     if (join && !roomCode.trim()) return setError('Enter the room code.');
-    const token = join ? roomCode.trim().split('/').pop() : crypto.randomUUID().replaceAll('-', '');
+    const token = join ? tokenFrom(roomCode) : newToken();
     enter(token, !join);
   };
+  if (!join) return <CreateRoom go={go} me={me} room={room} setRoom={setRoom} submit={submit} error={error} />;
   return (
     <main className="page">
       <button className="back" onClick={() => go('/')}>‹ Back</button>

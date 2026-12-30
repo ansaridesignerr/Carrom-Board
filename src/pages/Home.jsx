@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import JoinPopup from '../components/JoinPopup.jsx';
 import { Menu } from '../components/Extras.jsx';
 import { InstallButton } from '../components/Pwa.jsx';
 import { useSocial } from '../social/Social.jsx';
@@ -18,7 +20,8 @@ const Card = ({ art, label, badge, ...props }) => (
   </button>
 );
 
-export default function Home({ go }) {
+export default function Home({ go, enter }) {
+  const [joining, setJoining] = useState(false);
   const social = useSocial();
   return (
     <main className="home" style={{ '--floor': `url(${floor})` }}>
@@ -34,11 +37,12 @@ export default function Home({ go }) {
       </header>
       <div className="h-cards">
         <Card art={createArt} label="Create room" onClick={() => go('/create')} />
-        <Card art={joinArt} label="Join room" onClick={() => go('/join')} />
+        <Card art={joinArt} label="Join room" onClick={() => setJoining(true)} />
         <Card art={practiceArt} label={'Practice on\nthis device'} onClick={() => go('/practice')} />
         <Card art={friendsArt} label="Friends" badge={social.badge} onClick={() => social.show('Friends')} />
       </div>
       <InstallButton className="h-install" />
+      {joining && <JoinPopup enter={enter} onClose={() => setJoining(false)} />}
       <footer>Friends only. No account needed.</footer>
     </main>
   );

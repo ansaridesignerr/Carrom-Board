@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { newToken } from '../roomCode.js';
 import Avatar from '../components/Avatar.jsx';
 import { supabase, ensureSession } from '../net.js';
 
@@ -59,7 +60,7 @@ export default function Social({ children, me, setMe, enter, room, setRoom }) {
   const lobby = (rid) => { setRoomId(rid); if (rid && invitee.current) { send(invitee.current, rid); invitee.current = null; } };
   const invite = (id, mode) => {
     if (roomId) return send(id, roomId);
-    invitee.current = id; setOpen(false); setRoom({ ...room, mode }); enter(crypto.randomUUID().replaceAll('-', ''), true);
+    invitee.current = id; setOpen(false); setRoom({ ...room, mode }); enter(newToken(), true);
   };
   const answer = async (i, yes) => {
     const inRoom = location.pathname.startsWith('/room/');

@@ -48,7 +48,7 @@ export function useFlights(state, canvas, side) {
     const before = new Map(collected(old).map((k) => [k.id, k]));
     const after = collected(state);
     after.forEach((k) => {
-      const el = document.querySelector(k.c === 'q' ? `[data-coin="${k.id}"]` : `[data-row="${k.seat}"]`);
+      const el = document.querySelector(k.c === 'q' ? `[data-coin="${k.id}"]` : `[data-row="${k.seat % 2}"]`);
       if (!el) return;
       const was = before.get(k.id);
       if (was) { if (was.pending && !k.pending) el.classList.add('gold'); return; }
@@ -57,7 +57,7 @@ export function useFlights(state, canvas, side) {
       fly(k.c, onScreen(...POCKETS[k.pocket]), centre(el), () => { el.style.visibility = ''; el.classList.remove('pop'); void el.offsetWidth; el.classList.add(k.c === 'q' && !k.pending ? 'gold' : 'pop'); });
     });
     before.forEach((k) => {
-      const coin = state.coins[k.id], row = document.querySelector(`[data-row="${k.seat}"]`);
+      const coin = state.coins[k.id], row = document.querySelector(`[data-row="${k.seat % 2}"]`);
       if (coin.on && row) fly(k.c, centre(row), onScreen(coin.x, coin.y));
     });
   }, [state?.v]);

@@ -18,7 +18,7 @@ export default function ChatDock({ log, onSend }) {
       {panel === 'quick' && <div className="sheet"><div className="close"><button aria-label="Close" onClick={() => setPanel('')}>✕</button></div>{QUICK.map((q) => <button key={q} onClick={() => send(q)}>{q}</button>)}</div>}
       {panel === 'chat' && <div className="sheet"><div className="close"><button aria-label="Close" onClick={() => setPanel('')}>✕</button></div><div className="log">{log.length ? log.map((m, i) => <p key={i}><b>{m.name}:</b> {m.text}</p>) : <p>No messages yet. Say hello.</p>}</div>
         <input value={text} maxLength={120} placeholder="Message" aria-label="Message" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send(text)} /><button onClick={() => send(text)}>Send</button></div>}
-      <nav className="row">{[['chat','💬 Chat'],['emoji','😊 Emoji'],['quick','⚡ Quick']].map(([p, l]) => <button key={p} aria-pressed={panel === p} onClick={() => toggle(p)}>{l}</button>)}</nav>
+      <nav className="row">{[['chat','💬','Chat'],['emoji','😊','Emoji'],['quick','⚡','Quick']].map(([p, i, l]) => <button key={p} aria-pressed={panel === p} aria-label={l} onClick={() => toggle(p)}>{i}<span> {l}</span></button>)}</nav>
     </section>
   );
 }

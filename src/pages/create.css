@@ -1,0 +1,60 @@
+main.cr{container-type:inline-size;min-height:100dvh;max-width:480px;gap:0;padding:calc(env(safe-area-inset-top)) 5cqw calc(16px + env(safe-area-inset-bottom))}
+.cr header{display:flex;justify-content:space-between;align-items:flex-start;margin-inline:-5cqw}
+.cr header h2{margin:0;width:52%;padding:12px 0 10px;background:linear-gradient(#0d5f8c,#1590c4);border:2px solid #ffffff70;border-top:0;border-radius:0 0 28px 28px;color:#fff}
+.cr-help,.cr header>.cr-x{width:64px;margin-top:22px}.cr-help>button{width:46px;height:46px;border-radius:50%;padding:0;font-size:1.5rem}
+.cr header>.cr-x{height:52px;padding:0;border-radius:26px 0 0 26px;border-right:0;background:linear-gradient(#ff8a4d,#d9431f);box-shadow:0 4px #8f2408;font-size:1.6rem;color:#ffe9a8}
+.cr-modes{display:flex;gap:10cqw;justify-content:center;margin:4cqw 0 6cqw}
+.cr .cr-modes button{position:relative;width:36cqw;padding:2px 4px 6px;border-radius:16px;background:#0b4f78a0;box-shadow:0 4px #0004;font-size:1.3rem}
+.cr .cr-modes button[aria-pressed=true]{background:linear-gradient(#4fd4ff,#1192ea);color:#fff;text-shadow:0 2px 2px #06335f}
+.cr-modes button[aria-pressed=true]::after{content:'';position:absolute;left:50%;bottom:-13px;margin-left:-11px;border:11px solid transparent;border-bottom:0;border-top-color:#1192ea}
+.cr-art{position:relative;display:block;width:70%;margin:auto}.cr-art img{width:100%;display:block}
+.cr-art b{position:absolute;inset:0;display:grid;place-items:center;font-weight:400;font-size:10cqw;color:#ffd21f;-webkit-text-stroke:1.5px #7a3400;text-shadow:0 3px 0 #7a3400}
+.cr-panel{background:#06466ccc;border:2px solid #ffffff40;border-radius:20px;padding:12px;box-shadow:0 6px 14px #0004}
+.cr-panel p{margin:0 0 6px;color:#bfeaff;font-size:4cqw}
+.cr-panel>img{width:86%;max-height:30dvh;object-fit:contain;display:block;margin:auto}
+.cr-step{display:flex;align-items:center;justify-content:space-between;margin:10px auto 0;width:82%;background:#03304c;border-radius:14px;padding:5px}
+.cr-step button{width:52px;height:48px;padding:0;font-size:2rem;line-height:1}.cr-step button:disabled{filter:grayscale(1)}
+.cr-step output{font:400 1.6rem 'Lilita One',sans-serif}.cr-step small{display:block;font:600 .75rem Fredoka,sans-serif;color:#bfeaff}
+.cr .cr-me{align-self:center;display:flex;align-items:center;gap:8px;margin:14px 0 0;background:#06466caa;box-shadow:none;border-radius:30px;padding:4px 16px 4px 5px;font-size:1rem}
+.cr-actions{display:flex;gap:8cqw;margin-block:auto;padding-top:14px}
+.cr .cr-actions button{flex:1;min-height:60px;font-size:1.6rem;background:linear-gradient(#ffee3d,#ffc400);color:#8a4b00;text-shadow:0 1px #fff8;box-shadow:inset 0 2px #fff9,0 6px #c27a00}
+/* Match the in-game arena: deep teal, walnut and brass, calmer than the lounge buttons */
+main.cr{--gold:#d9a94a;--ink:#f6e7c1;background:linear-gradient(#04151866,#04151822 40%,#120803aa),url(../assets/game/arena.webp) center/cover;color:var(--ink);max-width:480px}
+.cr header h2{color:var(--ink);text-shadow:0 2px 3px #000a;background:linear-gradient(#12484a,#0a2b2e);border:2px solid var(--gold);border-top:0;border-radius:0 0 18px 18px;box-shadow:0 5px 12px #0008;font-size:1.7rem}
+.cr .cr-help>button,.cr header>.cr-x,.cr .cr-step button{background:linear-gradient(#17575a,#0a2c2f);border:2px solid var(--gold);color:var(--ink);box-shadow:0 3px 8px #0008;text-shadow:none}
+.cr header>.cr-x{border-radius:14px 0 0 14px;border-right:0}
+.cr .cr-modes button,.cr .cr-modes button[aria-pressed=true]{background:#071f22d9;border:1px solid #d9a94a66;border-radius:12px;color:#b9c9c4;box-shadow:0 4px 10px #0007;text-shadow:none;font-size:1.15rem}
+.cr .cr-modes button[aria-pressed=true]{background:linear-gradient(#1c6b69,#0d3a3d);border:2px solid #f0c567;color:var(--ink)}
+.cr-modes button[aria-pressed=true]::after{border-top-color:#f0c567}
+.cr-art b{inset:auto -8px -2px auto;font-size:4.6cqw;-webkit-text-stroke:0;text-shadow:none;color:#2a1804;background:linear-gradient(#f7dc8d,#c58f2e);border-radius:8px;padding:0 6px}
+.cr-panel{background:linear-gradient(#0c3437e6,#061a1de6);border:2px solid var(--gold);border-radius:16px;box-shadow:inset 0 0 0 4px #00000055,0 10px 24px #000a}
+.cr-panel p{color:var(--ink)}
+.cr-panel>img{filter:drop-shadow(0 10px 12px #000b)}
+.cr-step{background:#0008;border:1px solid #d9a94a55;border-radius:12px}
+.cr .cr-step button{width:46px;height:42px;min-height:0;border-radius:10px}.cr-step small{color:#c9b98f}
+.cr .cr-me{background:#061a1dd9;border:1px solid var(--gold);color:var(--ink);text-shadow:none}
+.cr .cr-actions button{border-radius:12px;border:2px solid #ffe7a6;background:linear-gradient(#f3cf73,#c38a28);color:#2e1903;text-shadow:0 1px #fff6;box-shadow:inset 0 1px #fff8,0 5px #6e4710,0 10px 16px #0008}
+.cr .cr-actions button:first-child{background:linear-gradient(#17575a,#0a2c2f);border-color:var(--gold);color:var(--ink);text-shadow:none;box-shadow:0 5px #041416,0 10px 16px #0008}
+.cr-panel>img{width:96%;height:auto;max-height:none;padding:4px 0}
+.cr-art{width:78%}
+/* Join popup */
+.join-box.join-box{position:relative;background:linear-gradient(#10434a,#061a1d);border:2px solid #d9a94a;border-radius:18px;text-align:center;width:min(340px,100%);padding:18px;box-shadow:0 14px 34px #000c}
+.join-box h2{color:#f6e7c1;text-shadow:0 2px 3px #000a}
+.join-box input{text-align:center;font-size:1.5rem;letter-spacing:3px;background:#f6e7c1;border-color:#d9a94a;text-transform:uppercase;width:100%}.join-box input::placeholder{font-size:1rem;letter-spacing:0;text-transform:none}
+.join-box .join-go{border-radius:12px;border:2px solid #ffe7a6;background:linear-gradient(#f3cf73,#c38a28);color:#2e1903;text-shadow:none;box-shadow:0 5px #6e4710;font-size:1.4rem;margin-bottom:5px}
+.join-box .join-x{position:absolute;top:8px;right:8px;width:36px;height:36px;min-height:0;padding:0;border-radius:10px;background:#0a2c2f;border:1px solid #d9a94a;box-shadow:none}
+/* Lobby in the same arena theme */
+main.lobby{gap:10px;text-align:center}.lobby header h2{font-size:1.5rem}
+.lobby button{background:linear-gradient(#17575a,#0a2c2f);border:2px solid #d9a94a;color:#f6e7c1;border-radius:12px;box-shadow:0 4px #041416,0 6px 12px #0007;text-shadow:none}
+.lobby button.big,.lobby button.big.green{background:linear-gradient(#f3cf73,#c38a28);border-color:#ffe7a6;color:#2e1903;text-shadow:none;box-shadow:0 5px #6e4710,0 8px 14px #0008}
+.lobby button:disabled{filter:grayscale(.7);opacity:.6}
+.lobby .team,.lobby .team.green{background:linear-gradient(#0c3437e8,#061a1de8);border:2px solid #d9a94a;border-radius:14px;box-shadow:0 6px 14px #0008}
+.lobby .team{border-top:6px solid #c8414d}.lobby .team.green{border-top-color:#3c9b63}
+.lobby .team button{font-size:.9rem;min-height:32px;padding:2px 10px}
+.code-box{background:linear-gradient(#0c3437e8,#061a1de8);border:2px solid #d9a94a;border-radius:14px;padding:8px}
+.code-box small{display:block;color:#c9b98f}.code-box strong{display:block;font:400 2.3rem/1.2 'Lilita One',sans-serif;letter-spacing:8px;color:#f3cf73}
+.lobby .sheet{background:#08292cf7;border:2px solid #d9a94a}.lobby .dock nav button{font-size:1rem}
+/* The game's own board, seen straight on so nothing is tilted or cut */
+.cr-panel .cr-board{width:min(80%,34dvh);margin:2px auto;perspective:900px}
+.cr-board .board{width:100%;aspect-ratio:1;display:block;transform:rotateX(22deg);transform-origin:50% 60%;filter:drop-shadow(0 14px 10px #000b)}
+.cr-art{width:56%}.cr-art .board{width:100%;aspect-ratio:1;display:block}

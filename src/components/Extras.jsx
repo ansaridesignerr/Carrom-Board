@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import QRCode from 'qrcode';
 import { prefs, savePref, fanfare } from '../sound.js';
 
-const HELP = ['Create a room and send the invite link to friends.', 'Pick a seat, press Ready, and the host starts.', 'On your turn, slide the striker sideways along your baseline.', 'Pull the striker back and let go to shoot. A longer pull hits harder.', 'Pocket your colour to shoot again. Team A is white, Team B is black.', 'After the red queen, pocket your own coin in the same or next shot to cover it.', 'Pocketing the striker is a foul and returns one of your coins.'];
+const HELP = ['Create a room and send the invite link to friends.', 'Friends are ready as soon as they join. Then the host starts.', 'Team games also work with 3 players: 2 against 1. Everyone gets one turn per round.', 'On your turn, slide the striker sideways along your baseline.', 'Pull the striker back and let go to shoot. A longer pull hits harder.', 'Pocket your colour to shoot again. Team A is white, Team B is black.', 'After the red queen, pocket your own coin in the same or next shot to cover it.', 'Pocketing the striker is a foul and returns one of your coins.'];
 
 export function Menu({ label = '⚙ Help and settings' }) {
   const [open, setOpen] = useState(false);
@@ -18,15 +17,9 @@ export function Menu({ label = '⚙ Help and settings' }) {
 }
 
 export function Invite() {
-  const [qr, setQr] = useState('');
   const [copied, setCopied] = useState(false);
   const url = location.href;
-  return <div className="row wrap">
-    <button onClick={() => navigator.clipboard.writeText(url).then(() => setCopied(true)).catch(() => prompt('Copy this link', url))}>{copied ? 'Link copied' : 'Copy link'}</button>
-    <button onClick={() => open(`https://wa.me/?text=${encodeURIComponent(`Play Carrom with me: ${url}`)}`, '_blank', 'noopener')}>WhatsApp</button>
-    <button onClick={async () => setQr(qr ? '' : await QRCode.toDataURL(url))}>QR code</button>
-    {qr && <img src={qr} alt="QR code for the invite link" />}
-  </div>;
+  return <button onClick={() => navigator.clipboard.writeText(url).then(() => setCopied(true)).catch(() => prompt('Copy this link', url))}>{copied ? 'Link copied' : 'Copy link'}</button>;
 }
 
 export function Winner({ team, names, score }) {
