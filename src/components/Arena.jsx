@@ -10,7 +10,7 @@ export default function Players({ seats, s, online, local, ring }) {
     const away = !local && !online.includes(p.id);
     return (
       <div key={i} className={`pl${s.turn === i ? ' active' : ''}${away ? ' away' : ''}`}>
-        <b>{p.name}</b>
+        <span className="who"><b>{p.name}</b>{s.combo?.seat === i && s.combo.n > 1 && <span key={s.combo.n} className="combo" role="status">{s.combo.n}x combo</span>}</span>
         <span className="face">
           <Avatar id={p.avatar} size={duo ? 34 : 62} />
           {s.turn === i && s.winner === null && <svg viewBox="0 0 40 40" aria-label="Turn timer"><circle ref={ring} cx="20" cy="20" r="18" pathLength="100" /></svg>}

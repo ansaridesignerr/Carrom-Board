@@ -31,9 +31,8 @@ body main.play.play.play{gap:8px;background:url("../assets/game/arena.webp") cen
 /* short screens: give the height to the board */
 @media(max-height:720px){body main.play.play.play{gap:4px}.play header button{min-height:30px;height:30px}.play input.slider{height:36px}.slider::-webkit-slider-thumb{width:32px;height:32px}.play .hint{min-height:0;font-size:.7rem;padding:0}.play .dock nav button{height:36px;min-height:36px}.solo .face{padding:3px}.solo .face>svg:first-child{width:48px;height:48px}.solo .side{gap:3px}.solo .pill{height:26px}}
 
-.stage{position:relative}
-.combo{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;white-space:nowrap;padding:4px 14px;border-radius:99px;border:2px solid #ffe08a;background:#42271fee;color:#fff;font-weight:800;box-shadow:0 4px 10px #0008;animation:combo-pop 1s ease-out forwards}
-.combo b{color:#ffc933;font-size:1.5em}
+.who{display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%;height:18px}.who b{min-width:0}
+.combo{flex:none;white-space:nowrap;padding:0 6px;border-radius:99px;border:1px solid #ffe08a;background:#42271f;color:#ffc933;font:900 12px/16px Nunito,sans-serif;animation:combo-pop 1s ease-out forwards}
 @keyframes combo-pop{0%{scale:.4;opacity:0}20%{scale:1.15;opacity:1}30%,80%{scale:1;opacity:1}100%{scale:1;opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){.combo{animation-name:combo-fade}}
 @keyframes combo-fade{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
